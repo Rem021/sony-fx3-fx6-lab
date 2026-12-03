@@ -6458,10 +6458,25 @@ def export_gpe0_pngs(
     rgba_alpha[2::4] = data[0::4]  # B
     rgba_alpha[3::4] = data[3::4]  # A
 
+    rgba_comp, transparent_px = composite_rgba(rgba_alpha, bg_rgb)
+    alpha_meta = write_rgba_png(out_dir / f"{stem}-alpha.png", FB_W, FB_H, bytes(rgba_alpha))
+    comp_meta = write_rgba_png(out_dir / f"{stem}-composited.png", FB_W, FB_H, rgba_comp)
+    return {
+        "stem": stem,
+        "backdrop_rgb": f"#{bg_rgb[0]:02x}{bg_rgb[1]:02x}{bg_rgb[2]:02x}",
+        "transparent_pixels": transparent_px,
+        "alpha_png": alpha_meta,
+        "composited_png": comp_meta,
+    }
+
+
+def composite_rgba(
+    rgba_alpha: Union[bytes, bytearray], bg_rgb: Tuple[int, int, int] = (0x16, 0x1A, 0x20),
+) -> Tuple[bytes, int]:
     bg_r, bg_g, bg_b = bg_rgb
-    rgba_comp = bytearray(FB_BYTES)
+    rgba_comp = bytearray(len(rgba_alpha))
     transparent_px = 0
-    for idx in range(0, FB_BYTES, 4):
+    for idx in range(0, len(rgba_alpha), 4):
         r = rgba_alpha[idx]
         g = rgba_alpha[idx + 1]
         b = rgba_alpha[idx + 2]
@@ -6483,15 +6498,7 @@ def export_gpe0_pngs(
             rgba_comp[idx + 2] = (b * a + bg_b * inv) // 255
         rgba_comp[idx + 3] = 255
 
-    alpha_meta = write_rgba_png(out_dir / f"{stem}-alpha.png", FB_W, FB_H, bytes(rgba_alpha))
-    comp_meta = write_rgba_png(out_dir / f"{stem}-composited.png", FB_W, FB_H, bytes(rgba_comp))
-    return {
-        "stem": stem,
-        "backdrop_rgb": f"#{bg_r:02x}{bg_g:02x}{bg_b:02x}",
-        "transparent_pixels": transparent_px,
-        "alpha_png": alpha_meta,
-        "composited_png": comp_meta,
-    }
+    return bytes(rgba_comp), transparent_px
 
 
 def decode_png_rgba_rows(png_bytes: bytes) -> Tuple[int, int, List[bytes]]:
@@ -6546,7 +6553,10 @@ def compute_png_pixel_diff(path_a: pathlib.Path, path_b: pathlib.Path) -> int:
 def analyze_gpe0_raw(raw_path: pathlib.Path) -> Dict[str, Any]:
     if not raw_path.exists():
         return {"present": False}
-    data = raw_path.read_bytes()
+    return analyze_gpe0_bytes(raw_path.read_bytes())
+
+
+def analyze_gpe0_bytes(data: bytes) -> Dict[str, Any]:
     total_px = len(data) // 4
     nz_px = 0
     counter: collections.Counter[int] = collections.Counter()
@@ -9993,6 +10003,37 @@ def extract_milestones(serial_text: str) -> Dict[str, Any]:
     }
 
 
+def vm_environment() -> Dict[str, str]:
+    return {
+        **os.environ,
+        "FX3_VM_ESRAM_RAM": "1",
+        "FX3_VM_HIGH_DDR": "1",
+        "FX3_VM_SONY_TIMER": "1",
+        "FX3_VM_SCU_REQUEST": "1",
+        "FX3_VM_GPIO_BANK5": "1",
+    }
+
+
+def vm_arguments(serial_log: pathlib.Path, guest_cpio: pathlib.Path) -> List[str]:
+    return [
+        str(QEMU_BIN),
+        "-machine", "virt,gic-version=2,secure=off",
+        "-accel", "tcg,thread=multi",
+        "-cpu", "cortex-a35",
+        "-smp", "4",
+        "-m", "5120",
+        "-display", "none",
+        "-nodefaults",
+        "-nic", "none",
+        "-no-reboot",
+        "-monitor", "none",
+        "-serial", f"file:{serial_log}",
+        "-kernel", str(KERNEL_BIN),
+        "-device", f"loader,file={guest_cpio},addr=0x440000000,force-raw=on",
+        "-device", f"loader,file={GUEST_DTB},addr=0x400002000,force-raw=on",
+    ]
+
+
 def run_once(args: argparse.Namespace) -> int:
     duration = min(max(int(args.duration), 15), 105)
     run_id = args.run_id
@@ -10666,38 +10707,8 @@ def run_once(args: argparse.Namespace) -> int:
             additions=additions or None,
         )
 
-        qemu_env = os.environ.copy()
-        qemu_env.update(
-            {
-                "FX3_VM_ESRAM_RAM": "1",
-                "FX3_VM_HIGH_DDR": "1",
-                "FX3_VM_SONY_TIMER": "1",
-                "FX3_VM_SCU_REQUEST": "1",
-                "FX3_VM_GPIO_BANK5": "1",
-            }
-        )
         qemu_argv = [
-            str(QEMU_BIN),
-            "-machine",
-            "virt,gic-version=2,secure=off",
-            "-accel",
-            "tcg,thread=multi",
-            "-cpu",
-            "cortex-a35",
-            "-smp",
-            "4",
-            "-m",
-            "5120",
-            "-display",
-            "none",
-            "-nodefaults",
-            "-nic",
-            "none",
-            "-no-reboot",
-            "-monitor",
-            "none",
-            "-serial",
-            f"file:{serial_log}",
+            *vm_arguments(serial_log, tmp_cpio),
             "-qmp",
             f"unix:{qmp_sock},server=on,wait=off",
             "-chardev",
@@ -10705,18 +10716,12 @@ def run_once(args: argparse.Namespace) -> int:
             "-gdb",
             "chardev:keygate93",
             "-S",
-            "-kernel",
-            str(KERNEL_BIN),
-            "-device",
-            f"loader,file={tmp_cpio},addr=0x440000000,force-raw=on",
-            "-device",
-            f"loader,file={GUEST_DTB},addr=0x400002000,force-raw=on",
         ]
 
         print(f"[{run_id}] Spawning isolated QEMU (budget={duration}s <= 120s)...", flush=True)
         proc = subprocess.Popen(
             qemu_argv,
-            env=qemu_env,
+            env=vm_environment(),
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -14828,6 +14833,11 @@ def sanitize_round81_summary(
 
 
 def main() -> int:
+    if sys.argv[1:2] == ["menu-roundtrip"]:
+        import menu_roundtrip
+
+        return menu_roundtrip.main(sys.argv[2:])
+
     ap = argparse.ArgumentParser()
     ap.add_argument("--run-id", required=True)
     # r47_test_compat: choices=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]

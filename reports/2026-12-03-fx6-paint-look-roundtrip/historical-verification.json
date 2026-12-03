@@ -1,0 +1,48 @@
+{
+  "scope": "Offline replay verification of a retained QEMU session",
+  "result": "pass",
+  "fresh_vm_run": false,
+  "source_session": "oarfish/work/_tests/20261121-codex-fx6-menu-session-112911-70471/run",
+  "original_input_manifest": "oarfish/work/retained/fx6-menu-session-20261121/inputs.json",
+  "local_verification_receipt": "work/_tests/20261203-codex-fx6-menu-history-023158-78193/history-verification.json",
+  "local_verification_sha256": "e205f7bdce860eb780b1fea20922d5721ca193ee7f5ad72a7baf8eea2b31489b",
+  "historical_qemu_pid": 70565,
+  "serial_sha256": "6cc423dc5b0a57efdddaf3a0de3b3572124ea283c6194e29ef3e6fc4c0964778",
+  "source_summary_sha256": "181f77ff512122d696cc2beb22a4c242c88bf563fdb851f4aadc242391e57fb9",
+  "source_checkpoints_sha256": "8e60a692748001986e2b8dd6a6f9b9c737a0447a5163381c45da08debb151cd8",
+  "original_input_manifest_sha256": "f458b31f051337ec1ac1c4b89aae8491ac5d02024ca84a6251f14aa890792293",
+  "verified_original_input_count": 7,
+  "parent_cpio_sha256": "6c698c7d1d4eac7ff54fc2bd6a54a54c3d4c9156f308aefae96b043ef22c5993",
+  "boot_cpio_verified": false,
+  "retained_hud_build_directory_empty": true,
+  "verified_press_release_pairs": 14,
+  "verified_frame_pairs_of_alpha_and_composited_pngs": 12,
+  "equal_gpe0_frames": [[6, 8], [3, 10], [2, 11], [5, 12], [12, 13]],
+  "step_7": {
+    "visible_path": "用户 → 基本设定",
+    "gpe0_sha256": "27f11c26566c12b83273bc14fa4126135e65773819596431c33b8e3c4efaf241"
+  },
+  "step_11": {
+    "visible_screen": "FX6 shooting HUD",
+    "gpe0_sha256": "ed2c051ec39d461141cbecb4261e9565a640697f6e05f992ce533605175fb362"
+  },
+  "step_12": {
+    "visible_path": "用户",
+    "gpe0_sha256": "c90caf7bb97087084c26450ba39ef688f8630199fade44909407033b2ddec2ae"
+  },
+  "fx3_native_hud_observed": false,
+  "paint_look_value_readback": null,
+  "new_value_submitted": false,
+  "separate_r13c_reference": {
+    "source_commit": "f6a4eb84dd6da4b9006e3ea9f2e2026ed190e9a3",
+    "alpha_image": "reports/2026-11-14-round13-fx6-on-fx3-status-4lang-closure/assets/r13c-menu-3layer-paintlook-schinese-alpha.png",
+    "gpe0_sha256": "844ebd3929b5df76b7e901690def408547b0f2057fd0c00e74c408d1f235eb29",
+    "visible_path": "绘图/风格 → 场景文件",
+    "visible_value": "文件名称 S-Cinetone"
+  },
+  "negative_controls": {
+    "parent_cpio_without_replay": "Rejected before QEMU launch with exit 2",
+    "step_7_composite_replaced_by_step_5": "Composited pixels mismatch at step 7 with exit 1",
+    "parent_cpio_manifest_hash_replaced": "Original BYOF input differs at PARENT_CPIO with exit 1"
+  }
+}

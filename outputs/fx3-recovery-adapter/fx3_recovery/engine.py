@@ -3,6 +3,7 @@ from hashlib import sha256, md5
 import re
 import struct
 import zlib
+from .capture import PrivateDirectory
 from .fat import FatP1, MAX_P1
 from .files import require, read_file, encode, new_directory, local_path
 from .profiles import PROFILE, LIBRARIES, REFERENCE_IMAGES, patched_library
@@ -200,16 +201,19 @@ def load_bundle(directory):
         return value
     manifest = json.loads(read_file(directory/'manifest.json', MAX_JSON), object_pairs_hook=unique)
     require(type(manifest) is dict and manifest.get('schema') == 'fx3-offline-recovery-bundle-v1' and
-            manifest.get('model') == 'ILME-FX3' and manifest.get('profile') == PROFILE and
-            manifest.get('intended_body_firmware') == '7.02' and manifest.get('flashable') is False and
+            manifest.get('profile') == PROFILE and manifest.get('flashable') is False and
             manifest.get('tool_version') == '0.1.0' and manifest.get('hardware_validated') is False and
             manifest.get('contains_HEVC_feature_patch') is False and manifest.get('current_body_p1_identity_verified') is False and
             manifest.get('complete_DAT_builder_or_camera_transport') is False,
             'bundle scope/schema differs')
+    require(manifest.get('model') == 'ILME-FX3', 'bundle model differs')
+    require(manifest.get('intended_body_firmware') == '7.02', 'bundle firmware version differs')
     source = read_file(directory/'source.p1', MAX_P1)
     candidate = read_file(directory/'candidate.p1', MAX_P1)
-    require(len(source) == manifest['image_bytes'] and sha(source) == manifest['source_sha256'] and
-            sha(candidate) == manifest['candidate_sha256'], 'bundle image hash differs')
+    image_bytes = manifest.get('image_bytes')
+    require(type(image_bytes) is int and len(source) == len(candidate) == image_bytes, 'bundle image size differs')
+    require(sha(source) == manifest.get('source_sha256') and sha(candidate) == manifest.get('candidate_sha256'),
+            'bundle image hash differs')
     b = manifest['binding']
     require(binding(b['scope'], source, b.get('operator_body_tag')) == b, 'bundle binding differs')
     require(inspect_image(source) == manifest['inspection'] and verify_derivative(source, candidate) ==
@@ -236,8 +240,19 @@ def rollback(directory, current_path, destination):
     manifest, source, candidate = load_bundle(directory)
     current = read_file(current_path, MAX_P1)
     require(current in (source, candidate), 'unknown or mixed image: rollback denied; preserve for manual review')
-    receipt = {'schema': 'fx3-offline-rollback-v1', 'input_state': 'ORIGINAL' if current == source else 'CANDIDATE',
-               'restored_sha256': sha(source), 'source_sha256': manifest['source_sha256'],
-               'byte_identical_to_backup': True, 'camera_restore_proven': False, 'flashable': False}
-    new_directory(destination, {'restored.p1': source, 'receipt.json': encode(receipt)})
-    return receipt
+    output = PrivateDirectory(destination)
+    try:
+        output.put('restored.p1', source)
+        restored = output.read('restored.p1', MAX_P1)
+        require(len(restored) == len(source), 'restored file size differs from backup')
+        identical = restored == source
+        require(identical, 'restored file readback differs from backup')
+        receipt = {'schema': 'fx3-offline-rollback-v1', 'status': 'VERIFIED_LOCAL_FILE_RESTORE_ONLY',
+                   'input_state': 'ORIGINAL' if current == source else 'CANDIDATE',
+                   'restored_sha256': sha(restored), 'restored_bytes': len(restored),
+                   'source_sha256': manifest['source_sha256'], 'byte_identical_to_backup': identical,
+                   'camera_restore_proven': False, 'camera_cold_boot_verified': False, 'flashable': False}
+        output.put('receipt.json', encode(receipt))
+        return receipt
+    finally:
+        output.close()

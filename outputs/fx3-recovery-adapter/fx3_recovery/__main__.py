@@ -300,7 +300,7 @@ def main():
     verify.add_argument('--bundle', required=True)
     state = sub.add_parser('diagnose', help='classify original/candidate/mixed/unknown local image')
     state.add_argument('--bundle', required=True);state.add_argument('--input', required=True)
-    restore = sub.add_parser('rollback', help='create an exact local backup reconstruction in a new directory')
+    restore = sub.add_parser('rollback', help='restore in a new local directory and verify file readback')
     restore.add_argument('--bundle', required=True);restore.add_argument('--input', required=True);restore.add_argument('--out', required=True)
     capture = sub.add_parser('capture-local', help='bounded capture of an existing full local P1 file; no camera provider')
     capture.add_argument('--input', required=True);capture.add_argument('--out', required=True)

@@ -16,7 +16,7 @@ import stat
 import time
 import zlib
 from .fat import MAX_P1
-from .files import check_volume, encode, local_path, read_file, require
+from .files import _read_regular_file, check_volume, encode, local_path, read_file, require
 
 BLOCK = 65536
 CHUNKS = MAX_P1 // BLOCK
@@ -85,10 +85,18 @@ class PrivateDirectory:
         finally:
             os.close(parent)
 
-    def create(self, name):
+    @staticmethod
+    def _check_name(name):
         require(type(name) is str and re.fullmatch('[a-z0-9_.-]+', name) is not None
                 and name not in ('.', '..'), 'invalid evidence name')
+
+    def create(self, name):
+        self._check_name(name)
         return os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=self.fd)
+
+    def read(self, name, limit):
+        self._check_name(name)
+        return _read_regular_file(name, limit, dir_fd=self.fd)
 
     def put(self, name, data):
         with os.fdopen(self.create(name), 'wb') as f:

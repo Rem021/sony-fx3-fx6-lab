@@ -20,9 +20,13 @@ def encode_avc(path, raster):
 def write_sidecar(path, height, aspect_ratio):
     path.write_text(
         '<NonRealTimeMeta xmlns="urn:schemas-professionalDisc:nonRealTimeMeta:ver.2.20">'
-        '<VideoFormat><VideoFrame videoCodec="AVC" formatFps="25p"/>'
+        '<Duration value="5"/><VideoFormat><VideoRecPort port="DIRECT"/>'
+        '<VideoFrame videoCodec="AVC" formatFps="25p"/>'
         f'<VideoLayout pixel="3840" numOfVerticalLine="{height}" aspectRatio="{aspect_ratio}"/>'
-        '</VideoFormat><AcquisitionRecord><Group name="MonitoringDescriptions">'
+        '</VideoFormat><AudioFormat numOfChannel="2"/>'
+        '<Device modelName="synthetic" serialNo="omit-me"><Element software="0.01"/></Device>'
+        '<AcquisitionRecord><Group name="CameraUnitMetadataSet">'
+        '<Item name="CaptureGammaEquation" value="s-log3"/></Group><Group name="MonitoringDescriptions">'
         '<Item name="MonitoringDescription" value="synthetic.cube"/>'
         '</Group></AcquisitionRecord></NonRealTimeMeta>\n', encoding="utf-8",
     )
@@ -100,6 +104,12 @@ def main(scratch):
         "tkhd_matches_decoded": True, "stsd_matches_decoded": [True], "xml_matches_decoded": False,
     }
     assert negative["sony_xml"]["monitoring_metadata"][0]["value"] == "synthetic.cube"
+    assert negative["sony_xml"]["declared_device"]["software"] == "0.01"
+    assert "serialNo" not in negative["sony_xml"]["declared_device"]
+    assert negative["sony_xml"]["declared_frame_count"] == 5
+    assert negative["sony_xml"]["declared_video_rec_port"] == "DIRECT"
+    assert negative["sony_xml"]["declared_capture_profile"] == {"CaptureGammaEquation": "s-log3"}
+    assert not negative["provenance"]["live_monitor_verified"]
     with (root / "synthetic-uhdM01.XML").open("rb") as source:
         assert negative["sony_xml"]["input_sha256"] == hashlib.file_digest(source, "sha256").hexdigest()
     assert negative["video_stream"]["decode"]["full_scan_status"] == "passed"

@@ -1,0 +1,223 @@
+{
+  "audio_streams": [
+    {
+      "channels": 1,
+      "codec_name": "pcm_s24le",
+      "sample_rate": "48000"
+    },
+    {
+      "channels": 1,
+      "codec_name": "pcm_s24le",
+      "sample_rate": "48000"
+    },
+    {
+      "channels": 1,
+      "codec_name": "pcm_s24le",
+      "sample_rate": "48000"
+    },
+    {
+      "channels": 1,
+      "codec_name": "pcm_s24le",
+      "sample_rate": "48000"
+    },
+    {
+      "channels": 1,
+      "codec_name": "pcm_s24le",
+      "sample_rate": "48000"
+    },
+    {
+      "channels": 1,
+      "codec_name": "pcm_s24le",
+      "sample_rate": "48000"
+    },
+    {
+      "channels": 1,
+      "codec_name": "pcm_s24le",
+      "sample_rate": "48000"
+    },
+    {
+      "channels": 1,
+      "codec_name": "pcm_s24le",
+      "sample_rate": "48000"
+    }
+  ],
+  "audit_recording_media": {
+    "container": {
+      "bmff_video_headers": {
+        "status": "not_applicable"
+      },
+      "ffprobe": {
+        "duration": "19.686333",
+        "format_name": "mxf",
+        "tags": {}
+      }
+    },
+    "file": "THICCFX6-0143.MXF",
+    "input_scope": "file",
+    "input_sha256": "095c38ad75f3ff9782c08a5eed2bae86889e3d0661802167874ab3fae3bbe06d",
+    "input_size_bytes": 602286128,
+    "probe_diagnostics": null,
+    "provenance": {
+      "camera_origin_verified": false,
+      "declared_role": "main",
+      "live_monitor_verified": false,
+      "sensor_coverage_verified": false,
+      "supports_main_recording_raster": true
+    },
+    "raster_comparison": {
+      "stsd_matches_decoded": null,
+      "tkhd_matches_decoded": null,
+      "xml_matches_decoded": false
+    },
+    "schema": "fx3_recording_media_audit_v1",
+    "sony_xml": {
+      "declared_aspect_ratio": "16:9",
+      "declared_audio_channels": "8",
+      "declared_capture_profile": {
+        "CaptureColorPrimaries": "s-gamut3-cine",
+        "CaptureGammaEquation": "s-log3-cine",
+        "CodingEquations": "rec709"
+      },
+      "declared_device": {
+        "manufacturer": "Sony",
+        "modelName": "ILME-FX6V",
+        "software": "6.02",
+        "ver": null
+      },
+      "declared_frame_count": 472,
+      "declared_raster": [
+        3840,
+        2160
+      ],
+      "declared_video_frame": {
+        "captureFps": "23.98p",
+        "formatFps": "23.98p",
+        "videoCodec": "AVC_3840_2160_H422IP@L51"
+      },
+      "declared_video_rec_port": "DIRECT",
+      "file": "THICCFX6-0143M01.XML",
+      "input_sha256": "01a2afb50af8057dc34430ef4728bae1768127111dc19b99f3bec8965e23035c",
+      "input_size_bytes": 3415,
+      "monitoring_metadata": [],
+      "pairing": "caller_supplied",
+      "status": "read"
+    },
+    "video_stream": {
+      "decode": {
+        "decoded_frames": 472,
+        "error": null,
+        "expected_frames": 472,
+        "expected_frames_source": "ffprobe_mxf_avc_edit_units",
+        "frame_count_matches_stream_declaration": true,
+        "frame_rasters": [
+          {
+            "frames": 472,
+            "raster": [
+              3840,
+              2560
+            ]
+          }
+        ],
+        "full_scan_status": "passed",
+        "raster_classification": "known_open_gate_raster",
+        "scope": "full_video_stream"
+      },
+      "ffprobe": {
+        "avg_frame_rate": "24000/1001",
+        "codec_name": "h264",
+        "codec_tag_string": "[0][0][0][0]",
+        "codec_type": "video",
+        "coded_height": 2560,
+        "coded_width": 3840,
+        "color_space": "bt709",
+        "display_aspect_ratio": "3:2",
+        "disposition": {
+          "attached_pic": 0
+        },
+        "duration_ts": 472,
+        "field_order": "progressive",
+        "height": 2560,
+        "index": 0,
+        "pix_fmt": "yuv422p10le",
+        "profile": "High 4:2:2 Intra",
+        "r_frame_rate": "24000/1001",
+        "sample_aspect_ratio": "1:1",
+        "time_base": "1001/24000",
+        "width": 3840
+      }
+    }
+  },
+  "ffmpeg": "ffmpeg version 9.1-https://www.martin-riedl.de Copyright (c) 2000-2026 the FFmpeg developers",
+  "ffprobe": "ffprobe version 9.1-https://www.martin-riedl.de Copyright (c) 2007-2026 the FFmpeg developers",
+  "publisher_report": "https://github.com/ArcaneLantern/fx6-open-gate-test/issues/2",
+  "sidecar_member": {
+    "bytes": 3415,
+    "crc32": "116d3bac",
+    "sha256": "01a2afb50af8057dc34430ef4728bae1768127111dc19b99f3bec8965e23035c"
+  },
+  "strict_ffmpeg_decode": {
+    "exit_code": 0,
+    "luma_samples": {
+      "band_height": 256,
+      "bottom_starts_y": 2304,
+      "samples": [
+        {
+          "copy_plus_minus_one_control_pearson_r": 0.999921,
+          "frame_index": 30,
+          "luma_below_row_2159_range_10bit": [
+            77,
+            660
+          ],
+          "top_vs_bottom_luma_mean_absolute_difference": 80.161,
+          "top_vs_bottom_pairs": 15360,
+          "top_vs_bottom_pearson_r": 0.200752
+        },
+        {
+          "copy_plus_minus_one_control_pearson_r": 0.999393,
+          "frame_index": 200,
+          "luma_below_row_2159_range_10bit": [
+            81,
+            443
+          ],
+          "top_vs_bottom_luma_mean_absolute_difference": 114.437,
+          "top_vs_bottom_pairs": 15360,
+          "top_vs_bottom_pearson_r": 0.17449
+        },
+        {
+          "copy_plus_minus_one_control_pearson_r": 0.999272,
+          "frame_index": 400,
+          "luma_below_row_2159_range_10bit": [
+            86,
+            406
+          ],
+          "top_vs_bottom_luma_mean_absolute_difference": 121.161,
+          "top_vs_bottom_pairs": 15360,
+          "top_vs_bottom_pearson_r": -0.416828
+        }
+      ],
+      "sampling_stride_xy": 8,
+      "top_starts_y": 0
+    },
+    "output_duration_us": 19686333,
+    "video_frames": 472
+  },
+  "video_duration_seconds_exact": "59059/3000",
+  "video_member": {
+    "bytes": 602286128,
+    "crc32": "a18ed79c",
+    "prefix_sha256": "fffba72da452ee1393513867b71829b19f3b94c56f7aee899e2fc8a57ee3c69b",
+    "sha256": "095c38ad75f3ff9782c08a5eed2bae86889e3d0661802167874ab3fae3bbe06d"
+  },
+  "video_packet_cadence": {
+    "duration_ticks": {
+      "1": 472
+    },
+    "first_pts": 0,
+    "key_packets": 472,
+    "last_pts": 471,
+    "packets": 472,
+    "pts_steps": {
+      "1": 471
+    }
+  }
+}

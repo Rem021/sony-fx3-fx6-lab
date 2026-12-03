@@ -145,7 +145,11 @@ def _read_sony_sidecar(media: Path, sidecar: Path | None) -> dict:
         prefix = f"{namespace}}}" if namespace else ""
         layout = root.find(f"{prefix}VideoFormat/{prefix}VideoLayout")
         frame = root.find(f"{prefix}VideoFormat/{prefix}VideoFrame")
+        rec_port = root.find(f"{prefix}VideoFormat/{prefix}VideoRecPort")
         device = root.find(f"{prefix}Device")
+        device_element = root.find(f"{prefix}Device/{prefix}Element")
+        duration = root.find(f"{prefix}Duration")
+        audio = root.find(f"{prefix}AudioFormat")
     except (OSError, ValueError, ET.ParseError) as exc:
         return {**evidence, "status": "unreadable", "error": str(exc)}
 
@@ -157,16 +161,31 @@ def _read_sony_sidecar(media: Path, sidecar: Path | None) -> dict:
     except (KeyError, ValueError):
         raster = None
     groups = root.findall(f"{prefix}AcquisitionRecord/{prefix}Group")
+    capture_profile = {
+        item.get("name"): item.get("value")
+        for group in groups if group.get("name") == "CameraUnitMetadataSet"
+        for item in group.findall(f"{prefix}Item")
+        if item.get("name") in {"CaptureGammaEquation", "CaptureColorPrimaries", "CodingEquations"}
+    }
     monitoring = [
         {"name": item.get("name"), "value": item.get("value")}
         for group in groups if group.get("name") == "MonitoringDescriptions"
         for item in group.findall(f"{prefix}Item")
     ]
+    declared_device = None
+    if device is not None:
+        declared_device = {key: device.get(key) for key in ("manufacturer", "modelName", "ver")}
+        if device_element is not None and device_element.get("software") is not None:
+            declared_device["software"] = device_element.get("software")
+    declared_frames = duration.get("value", "") if duration is not None else ""
     return {**evidence, "status": "read", "declared_raster": raster,
             "declared_aspect_ratio": layout_fields.get("aspectRatio"),
             "declared_video_frame": frame.attrib if frame is not None else None,
-            "declared_device": {key: device.get(key) for key in ("manufacturer", "modelName", "ver")}
-            if device is not None else None, "monitoring_metadata": monitoring}
+            "declared_video_rec_port": rec_port.get("port") if rec_port is not None else None,
+            "declared_frame_count": int(declared_frames) if declared_frames.isdecimal() else None,
+            "declared_audio_channels": audio.get("numOfChannel") if audio is not None else None,
+            "declared_device": declared_device, "declared_capture_profile": capture_profile,
+            "monitoring_metadata": monitoring}
 
 
 def _ffprobe(media: Path, args: list[str], timeout: float) -> subprocess.CompletedProcess:

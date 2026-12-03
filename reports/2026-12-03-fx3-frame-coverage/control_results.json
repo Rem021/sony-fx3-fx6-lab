@@ -1,0 +1,847 @@
+{
+  "cases": {
+    "16x9-letterbox": {
+      "active_frame_edges_px": [
+        0,
+        50,
+        960,
+        590
+      ],
+      "control_result": {
+        "absolute_error": [
+          0.0001064131330746898,
+          0.00001724944886760671
+        ],
+        "coverage": [
+          0.9998935868669253,
+          0.8437327505511324
+        ],
+        "inliers": 1739,
+        "max_edge_error_photo_px": 0.21213423618678462,
+        "p95_residual_work_px": 0.7496971949766927
+      },
+      "coverage": {
+        "horizontal": 0.9998935868669253,
+        "vertical": 0.8437327505511324
+      },
+      "frame": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "4eb34f8646284c5fe8bd384a789ebda62ae6cfed965090fedb8fca16d77a5fc8",
+        "path": "16x9-letterbox.png",
+        "sha256": "d8d0ed9a5710b7ded40d78fcf2d19ab8abbe95a628b5a6f8e03d7ba99a607967",
+        "size": [
+          960,
+          640
+        ],
+        "source": "16x9-letterbox"
+      },
+      "frame_to_photo_edge_coordinates": {
+        "offset_xy": [
+          -0.18363967909486842,
+          -0.18801056251113835
+        ],
+        "scale_xy": [
+          1.999978465066241,
+          1.9999591124174987
+        ]
+      },
+      "projected_photo_edges_px": [
+        -0.18363967909486847,
+        99.8099450583638,
+        1919.7956867844966,
+        1179.7878657638132
+      ],
+      "reference": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "c7f34b84af57a41d8f86f1f13e8ec025a6cbb8bd28f6f678c9c646ba9fd58939",
+        "path": "reference.jpg",
+        "sha256": "0180c3da8b701c7816e333b32ca7a4987c8d5b1b5244938aed7ae4787a70ec9c",
+        "size": [
+          1920,
+          1280
+        ],
+        "source": "verify_controls.py reference.jpg seed=1729"
+      },
+      "status": "measured"
+    },
+    "16x9-letterbox-video": {
+      "active_frame_edges_px": [
+        0,
+        50,
+        960,
+        590
+      ],
+      "control_result": {
+        "absolute_error": [
+          0.00010898149452298611,
+          0.000013604117556464956
+        ],
+        "coverage": [
+          0.999891018505477,
+          0.8437363958824435
+        ],
+        "inliers": 1746,
+        "max_edge_error_photo_px": 0.21661707182352075,
+        "p95_residual_work_px": 0.8232385426262698
+      },
+      "coverage": {
+        "horizontal": 0.999891018505477,
+        "vertical": 0.8437363958824435
+      },
+      "frame": {
+        "decoder": "ffmpeg version 9.1-https://www.martin-riedl.de Copyright (c) 2000-2026 the FFmpeg developers",
+        "filter_pts_seconds": "0.5",
+        "frame_index": 2,
+        "gray8_sha256": "7e1eb1c4b455788cf1e5fe0a351b35bfb774e823707498a91f4a94b599725e75",
+        "path": "controls.mp4",
+        "sha256": "b2de10f864500767508a1fdcf4f3cd2d60da14ba612dba570885831975fd7f40",
+        "size": [
+          960,
+          640
+        ],
+        "source": "16x9-letterbox-video",
+        "stream": "0:V:0"
+      },
+      "frame_to_photo_edge_coordinates": {
+        "offset_xy": [
+          -0.1803932567924565,
+          -0.19759146149257845
+        ],
+        "scale_xy": [
+          1.999969946653446,
+          1.9999677532028288
+        ]
+      },
+      "projected_photo_edges_px": [
+        -0.18039325679245657,
+        99.80079619864888,
+        1919.790755530516,
+        1179.7833829281765
+      ],
+      "reference": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "c7f34b84af57a41d8f86f1f13e8ec025a6cbb8bd28f6f678c9c646ba9fd58939",
+        "path": "reference.jpg",
+        "sha256": "0180c3da8b701c7816e333b32ca7a4987c8d5b1b5244938aed7ae4787a70ec9c",
+        "size": [
+          1920,
+          1280
+        ],
+        "source": "verify_controls.py reference.jpg seed=1729"
+      },
+      "status": "measured"
+    },
+    "16x9-native": {
+      "active_frame_edges_px": [
+        0,
+        0,
+        960,
+        540
+      ],
+      "control_result": {
+        "absolute_error": [
+          0.0001064131330746898,
+          0.00001724944886760671
+        ],
+        "coverage": [
+          0.9998935868669253,
+          0.8437327505511324
+        ],
+        "inliers": 1739,
+        "max_edge_error_photo_px": 0.21213423618678462,
+        "p95_residual_work_px": 0.7496971949766927
+      },
+      "coverage": {
+        "horizontal": 0.9998935868669253,
+        "vertical": 0.8437327505511324
+      },
+      "frame": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "71c1059df20f90f96bc107d3129278dc663eed63a9de07977563ca37fdee258b",
+        "path": "16x9-native.png",
+        "sha256": "21f85647b7867425b4a7dd14649ad8eb064dd8446c2e3bc86cccf79443dc5b18",
+        "size": [
+          960,
+          540
+        ],
+        "source": "16x9-native"
+      },
+      "frame_to_photo_edge_coordinates": {
+        "offset_xy": [
+          -0.18363967909486842,
+          99.8099450583638
+        ],
+        "scale_xy": [
+          1.999978465066241,
+          1.9999591124174987
+        ]
+      },
+      "projected_photo_edges_px": [
+        -0.18363967909486847,
+        99.8099450583638,
+        1919.7956867844966,
+        1179.7878657638132
+      ],
+      "reference": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "c7f34b84af57a41d8f86f1f13e8ec025a6cbb8bd28f6f678c9c646ba9fd58939",
+        "path": "reference.jpg",
+        "sha256": "0180c3da8b701c7816e333b32ca7a4987c8d5b1b5244938aed7ae4787a70ec9c",
+        "size": [
+          1920,
+          1280
+        ],
+        "source": "verify_controls.py reference.jpg seed=1729"
+      },
+      "status": "measured"
+    },
+    "16x9-stretched-video": {
+      "active_frame_edges_px": [
+        0,
+        0,
+        960,
+        640
+      ],
+      "control_result": {
+        "absolute_error": [
+          0.0001173136607099945,
+          0.0000067444049804965545
+        ],
+        "coverage": [
+          0.99988268633929,
+          0.8437567444049805
+        ],
+        "inliers": 1763,
+        "max_edge_error_photo_px": 0.2252422285632747,
+        "p95_residual_work_px": 1.3746515050863353
+      },
+      "coverage": {
+        "horizontal": 0.99988268633929,
+        "vertical": 0.8437567444049805
+      },
+      "frame": {
+        "decoder": "ffmpeg version 9.1-https://www.martin-riedl.de Copyright (c) 2000-2026 the FFmpeg developers",
+        "filter_pts_seconds": "0.25",
+        "frame_index": 1,
+        "gray8_sha256": "7f3ae9002cb85b4c3bed5e106c981a1c1115b82a6302143e7234ea69ca315007",
+        "path": "controls.mp4",
+        "sha256": "b2de10f864500767508a1fdcf4f3cd2d60da14ba612dba570885831975fd7f40",
+        "size": [
+          960,
+          640
+        ],
+        "source": "16x9-stretched-video",
+        "stream": "0:V:0"
+      },
+      "frame_to_photo_edge_coordinates": {
+        "offset_xy": [
+          -0.1877239732852665,
+          99.86001220156783
+        ],
+        "scale_xy": [
+          1.9999609184840854,
+          1.6875134888099608
+        ]
+      },
+      "projected_photo_edges_px": [
+        -0.18772397328526652,
+        99.86001220156783,
+        1919.7747577714367,
+        1179.8686450399427
+      ],
+      "reference": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "c7f34b84af57a41d8f86f1f13e8ec025a6cbb8bd28f6f678c9c646ba9fd58939",
+        "path": "reference.jpg",
+        "sha256": "0180c3da8b701c7816e333b32ca7a4987c8d5b1b5244938aed7ae4787a70ec9c",
+        "size": [
+          1920,
+          1280
+        ],
+        "source": "verify_controls.py reference.jpg seed=1729"
+      },
+      "status": "measured"
+    },
+    "ambiguous-dark-scene-strips": {
+      "active_frame_edges_px": [
+        0,
+        40,
+        960,
+        500
+      ],
+      "control_result": {
+        "rejected": "black_edge_panel_may_be_part_of_scene"
+      },
+      "frame": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "1dc783fcf5bbdcd978e0a569750cb20c728f170e224bc03c3ba7059407cfb9f3",
+        "path": "ambiguous-dark-scene-strips.png",
+        "sha256": "8a10008eb0c19c62004f7b63ed434a644a90194265950c672caa409247d7df6f",
+        "size": [
+          960,
+          540
+        ],
+        "source": "ambiguous-dark-scene-strips"
+      },
+      "reason": "black_edge_panel_may_be_part_of_scene",
+      "reference": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "c2e3b5b93d8442e130da9f64fd5d64cc95b1051b7c224013f766876a76592fd9",
+        "path": "reference-with-dark-scene-strips.jpg",
+        "sha256": "43e5c2fb6d42818db3acb72051f2497a51705505fcec5613eb836e1ba56791ab",
+        "size": [
+          1920,
+          1280
+        ],
+        "source": "verify_controls.py reference-with-dark-scene-strips.jpg seed=1729"
+      },
+      "status": "rejected"
+    },
+    "center-zoom": {
+      "active_frame_edges_px": [
+        0,
+        0,
+        960,
+        640
+      ],
+      "control_result": {
+        "absolute_error": [
+          0.000011170195147292006,
+          0.0000159246169535443
+        ],
+        "coverage": [
+          0.7499888298048527,
+          0.7500159246169535
+        ],
+        "inliers": 1598,
+        "max_edge_error_photo_px": 0.08404061353070347,
+        "p95_residual_work_px": 0.5469633411592718
+      },
+      "coverage": {
+        "horizontal": 0.7499888298048527,
+        "vertical": 0.7500159246169535
+      },
+      "frame": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "18ddf26d5b22e0ce9161673793eda8694d92f7eaeb06d6afa71009378f1d2daf",
+        "path": "center-zoom.png",
+        "sha256": "a377313cdcb94fe169adb6748e73d1bb1968c4b70218c333a89a0416ef3017d0",
+        "size": [
+          960,
+          640
+        ],
+        "source": "center-zoom"
+      },
+      "frame_to_photo_edge_coordinates": {
+        "offset_xy": [
+          239.94148749041608,
+          159.9159593864693
+        ],
+        "scale_xy": [
+          1.4999776596097052,
+          1.5000318492339069
+        ]
+      },
+      "projected_photo_edges_px": [
+        239.94148749041608,
+        159.9159593864693,
+        1679.9200407157332,
+        1119.9363428961697
+      ],
+      "reference": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "c7f34b84af57a41d8f86f1f13e8ec025a6cbb8bd28f6f678c9c646ba9fd58939",
+        "path": "reference.jpg",
+        "sha256": "0180c3da8b701c7816e333b32ca7a4987c8d5b1b5244938aed7ae4787a70ec9c",
+        "size": [
+          1920,
+          1280
+        ],
+        "source": "verify_controls.py reference.jpg seed=1729"
+      },
+      "status": "measured"
+    },
+    "full-height-pillarbox": {
+      "active_frame_edges_px": [
+        88,
+        0,
+        1048,
+        640
+      ],
+      "control_result": {
+        "absolute_error": [
+          0.00010056166761618357,
+          0.00016436115849194355
+        ],
+        "coverage": [
+          0.9998994383323838,
+          0.9998356388415081
+        ],
+        "inliers": 2072,
+        "max_edge_error_photo_px": 0.21038228286965932,
+        "p95_residual_work_px": 0.7657541153172378
+      },
+      "coverage": {
+        "horizontal": 0.9998994383323838,
+        "vertical": 0.9998356388415081
+      },
+      "frame": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "42d708c2ba5093a1eb633124e88cb234e7f94f862253c9e1b90424eba6ae9251",
+        "path": "full-height-pillarbox.png",
+        "sha256": "36b11d20d39a9eb2ff9286d27833a3b6ac450a9c17b956db02950dc4aee9ace5",
+        "size": [
+          1136,
+          640
+        ],
+        "source": "full-height-pillarbox"
+      },
+      "frame_to_photo_edge_coordinates": {
+        "offset_xy": [
+          -176.19086328535556,
+          -0.19392986480748153
+        ],
+        "scale_xy": [
+          1.9999978863392485,
+          1.9999742930967779
+        ]
+      },
+      "projected_photo_edges_px": [
+        -0.19104928750168854,
+        -0.1939298648074816,
+        1919.8069215981768,
+        1279.7896177171303
+      ],
+      "reference": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "c7f34b84af57a41d8f86f1f13e8ec025a6cbb8bd28f6f678c9c646ba9fd58939",
+        "path": "reference.jpg",
+        "sha256": "0180c3da8b701c7816e333b32ca7a4987c8d5b1b5244938aed7ae4787a70ec9c",
+        "size": [
+          1920,
+          1280
+        ],
+        "source": "verify_controls.py reference.jpg seed=1729"
+      },
+      "status": "measured"
+    },
+    "full-height-video": {
+      "active_frame_edges_px": [
+        0,
+        0,
+        960,
+        640
+      ],
+      "control_result": {
+        "absolute_error": [
+          0.00010096621248467663,
+          0.0001671834886111112
+        ],
+        "coverage": [
+          0.9998990337875153,
+          0.9998328165113889
+        ],
+        "inliers": 2072,
+        "max_edge_error_photo_px": 0.21399486542213708,
+        "p95_residual_work_px": 0.8229710344668055
+      },
+      "coverage": {
+        "horizontal": 0.9998990337875153,
+        "vertical": 0.9998328165113889
+      },
+      "frame": {
+        "decoder": "ffmpeg version 9.1-https://www.martin-riedl.de Copyright (c) 2000-2026 the FFmpeg developers",
+        "filter_pts_seconds": "0",
+        "frame_index": 0,
+        "gray8_sha256": "7c5e941227c954843c8a9846e27ac67f3cda59d56ce59431b4c6c8b6f54f7f0e",
+        "path": "controls.mp4",
+        "sha256": "b2de10f864500767508a1fdcf4f3cd2d60da14ba612dba570885831975fd7f40",
+        "size": [
+          960,
+          640
+        ],
+        "source": "full-height-video",
+        "stream": "0:V:0"
+      },
+      "frame_to_photo_edge_coordinates": {
+        "offset_xy": [
+          -0.19472805274636537,
+          -0.20194227306138932
+        ],
+        "scale_xy": [
+          2.0000009092966415,
+          1.9999811678244361
+        ]
+      },
+      "projected_photo_edges_px": [
+        -0.19472805274636534,
+        -0.2019422730613894,
+        1919.8061448720293,
+        1279.7860051345779
+      ],
+      "reference": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "c7f34b84af57a41d8f86f1f13e8ec025a6cbb8bd28f6f678c9c646ba9fd58939",
+        "path": "reference.jpg",
+        "sha256": "0180c3da8b701c7816e333b32ca7a4987c8d5b1b5244938aed7ae4787a70ec9c",
+        "size": [
+          1920,
+          1280
+        ],
+        "source": "verify_controls.py reference.jpg seed=1729"
+      },
+      "status": "measured"
+    },
+    "localized-texture": {
+      "active_frame_edges_px": [
+        0,
+        0,
+        960,
+        640
+      ],
+      "control_result": {
+        "rejected": "matches_concentrated_in_frame"
+      },
+      "frame": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "2bbcec2842f6aa81bf6e5404ebd9b6c38a4e26ae50e02e598fe1eb2ecd412292",
+        "path": "localized-texture.png",
+        "sha256": "c03bb0dddd33b6b912807d9c1e4f434e5384dc46b12c3735bd7097bf268d5f97",
+        "size": [
+          960,
+          640
+        ],
+        "source": "localized-texture"
+      },
+      "reason": "matches_concentrated_in_frame",
+      "reference": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "c7f34b84af57a41d8f86f1f13e8ec025a6cbb8bd28f6f678c9c646ba9fd58939",
+        "path": "reference.jpg",
+        "sha256": "0180c3da8b701c7816e333b32ca7a4987c8d5b1b5244938aed7ae4787a70ec9c",
+        "size": [
+          1920,
+          1280
+        ],
+        "source": "verify_controls.py reference.jpg seed=1729"
+      },
+      "status": "rejected"
+    },
+    "mild-tone-change": {
+      "active_frame_edges_px": [
+        0,
+        0,
+        960,
+        640
+      ],
+      "control_result": {
+        "absolute_error": [
+          0.00009243845334827583,
+          0.0001754100534283598
+        ],
+        "coverage": [
+          0.9999075615466517,
+          0.9998245899465716
+        ],
+        "inliers": 2046,
+        "max_edge_error_photo_px": 0.2245248683882437,
+        "p95_residual_work_px": 0.8746770454352677
+      },
+      "coverage": {
+        "horizontal": 0.9999075615466517,
+        "vertical": 0.9998245899465716
+      },
+      "frame": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "80edd75c575cc26dea3f3c42ced3cdaea8d07747f1ebfefb2d04d3d245862470",
+        "path": "mild-tone-change.png",
+        "sha256": "02ef6af60a8526dcc0791ddb596837a1b1cb3ab586efcfc206d9126f706622a9",
+        "size": [
+          960,
+          640
+        ],
+        "source": "mild-tone-change"
+      },
+      "frame_to_photo_edge_coordinates": {
+        "offset_xy": [
+          -0.22225591655906943,
+          -0.17028945376124072
+        ],
+        "scale_xy": [
+          2.0000466396730525,
+          1.9999152571646448
+        ]
+      },
+      "projected_photo_edges_px": [
+        -0.22225591655906946,
+        -0.17028945376124077,
+        1919.8225181695714,
+        1279.7754751316118
+      ],
+      "reference": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "c7f34b84af57a41d8f86f1f13e8ec025a6cbb8bd28f6f678c9c646ba9fd58939",
+        "path": "reference.jpg",
+        "sha256": "0180c3da8b701c7816e333b32ca7a4987c8d5b1b5244938aed7ae4787a70ec9c",
+        "size": [
+          1920,
+          1280
+        ],
+        "source": "verify_controls.py reference.jpg seed=1729"
+      },
+      "status": "measured"
+    },
+    "moving-region": {
+      "active_frame_edges_px": [
+        0,
+        0,
+        960,
+        640
+      ],
+      "control_result": {
+        "rejected": "insufficient_distributed_image_agreement"
+      },
+      "frame": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "4e52cc2e99ca34cad9f6f295080d78ed08a8d37d72e967ee38aef894fd878ed3",
+        "path": "moving-region.png",
+        "sha256": "a6cc52825f9b311e682aee7fdee4733a9137e694185a6a8afe911fefd66a073a",
+        "size": [
+          960,
+          640
+        ],
+        "source": "moving-region"
+      },
+      "reason": "insufficient_distributed_image_agreement",
+      "reference": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "c7f34b84af57a41d8f86f1f13e8ec025a6cbb8bd28f6f678c9c646ba9fd58939",
+        "path": "reference.jpg",
+        "sha256": "0180c3da8b701c7816e333b32ca7a4987c8d5b1b5244938aed7ae4787a70ec9c",
+        "size": [
+          1920,
+          1280
+        ],
+        "source": "verify_controls.py reference.jpg seed=1729"
+      },
+      "status": "rejected"
+    },
+    "off-center-crop": {
+      "active_frame_edges_px": [
+        0,
+        0,
+        960,
+        640
+      ],
+      "control_result": {
+        "rejected": "frame_not_centered_on_reference"
+      },
+      "frame": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "b293690f402f8c1935f094441258d1719514c2a9e56ab079fab3abd039507e95",
+        "path": "off-center-crop.png",
+        "sha256": "b96e8e2f1e958524cc84ce8db4eb9faf1a8991ccc195130e8d14a61f9a3336f3",
+        "size": [
+          960,
+          640
+        ],
+        "source": "off-center-crop"
+      },
+      "reason": "frame_not_centered_on_reference",
+      "reference": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "c7f34b84af57a41d8f86f1f13e8ec025a6cbb8bd28f6f678c9c646ba9fd58939",
+        "path": "reference.jpg",
+        "sha256": "0180c3da8b701c7816e333b32ca7a4987c8d5b1b5244938aed7ae4787a70ec9c",
+        "size": [
+          1920,
+          1280
+        ],
+        "source": "verify_controls.py reference.jpg seed=1729"
+      },
+      "status": "rejected"
+    },
+    "perspective": {
+      "active_frame_edges_px": [
+        0,
+        0,
+        960,
+        640
+      ],
+      "control_result": {
+        "rejected": "matches_concentrated_in_frame"
+      },
+      "frame": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "c303b2741b70af456a59f26257488910b586d16d6d38c934bccb2633aca547a8",
+        "path": "perspective.png",
+        "sha256": "a49b2efc1e76475fdcd89bf20f4e0eb699ca57005bc7c2bf29c112e608633efc",
+        "size": [
+          960,
+          640
+        ],
+        "source": "perspective"
+      },
+      "reason": "matches_concentrated_in_frame",
+      "reference": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "c7f34b84af57a41d8f86f1f13e8ec025a6cbb8bd28f6f678c9c646ba9fd58939",
+        "path": "reference.jpg",
+        "sha256": "0180c3da8b701c7816e333b32ca7a4987c8d5b1b5244938aed7ae4787a70ec9c",
+        "size": [
+          1920,
+          1280
+        ],
+        "source": "verify_controls.py reference.jpg seed=1729"
+      },
+      "status": "rejected"
+    },
+    "rotation": {
+      "active_frame_edges_px": [
+        0,
+        0,
+        960,
+        640
+      ],
+      "control_result": {
+        "rejected": "rotation_shear_or_non_axis_aligned_match"
+      },
+      "frame": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "dc6e50e90a87370585d653a387362011d2de2c67d1879a0c44c5fcb54662e7c0",
+        "path": "rotation.png",
+        "sha256": "48051af9b40f1026cc474754ae489a186ea6ec541b1f3166c517feca68d152ea",
+        "size": [
+          960,
+          640
+        ],
+        "source": "rotation"
+      },
+      "reason": "rotation_shear_or_non_axis_aligned_match",
+      "reference": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "c7f34b84af57a41d8f86f1f13e8ec025a6cbb8bd28f6f678c9c646ba9fd58939",
+        "path": "reference.jpg",
+        "sha256": "0180c3da8b701c7816e333b32ca7a4987c8d5b1b5244938aed7ae4787a70ec9c",
+        "size": [
+          1920,
+          1280
+        ],
+        "source": "verify_controls.py reference.jpg seed=1729"
+      },
+      "status": "rejected"
+    },
+    "solid-color": {
+      "active_frame_edges_px": [
+        0,
+        0,
+        960,
+        640
+      ],
+      "control_result": {
+        "rejected": "too_few_distinct_matches"
+      },
+      "frame": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "f14b4acce1261627fe53efd2b72fd9d92dcdb8b5d04f1c0d98cad30853ccbeab",
+        "path": "solid-color.png",
+        "sha256": "36ac8c16f9cbb6d2e40d33bcff5c4737e63e012bb8c078b7e134a43049fc3e0e",
+        "size": [
+          960,
+          640
+        ],
+        "source": "solid-color"
+      },
+      "reason": "too_few_distinct_matches",
+      "reference": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "c7f34b84af57a41d8f86f1f13e8ec025a6cbb8bd28f6f678c9c646ba9fd58939",
+        "path": "reference.jpg",
+        "sha256": "0180c3da8b701c7816e333b32ca7a4987c8d5b1b5244938aed7ae4787a70ec9c",
+        "size": [
+          1920,
+          1280
+        ],
+        "source": "verify_controls.py reference.jpg seed=1729"
+      },
+      "status": "rejected"
+    },
+    "unresolved-dark-bars": {
+      "active_frame_edges_px": [
+        0,
+        0,
+        960,
+        640
+      ],
+      "control_result": {
+        "rejected": "insufficient_matches_near_active_edges"
+      },
+      "frame": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "0d1ca97b9cedc9f2f31888f446c0f7e1d76adb5d98d52e92c4ecc3367438bb15",
+        "path": "unresolved-dark-bars.png",
+        "sha256": "7abec3c7a53f19c86de34a39ca43e11694f7ac3dc3d4144ed486648b79336d5a",
+        "size": [
+          960,
+          640
+        ],
+        "source": "unresolved-dark-bars"
+      },
+      "reason": "insufficient_matches_near_active_edges",
+      "reference": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "c7f34b84af57a41d8f86f1f13e8ec025a6cbb8bd28f6f678c9c646ba9fd58939",
+        "path": "reference.jpg",
+        "sha256": "0180c3da8b701c7816e333b32ca7a4987c8d5b1b5244938aed7ae4787a70ec9c",
+        "size": [
+          1920,
+          1280
+        ],
+        "source": "verify_controls.py reference.jpg seed=1729"
+      },
+      "status": "rejected"
+    },
+    "wrong-scene": {
+      "active_frame_edges_px": [
+        0,
+        0,
+        960,
+        640
+      ],
+      "control_result": {
+        "rejected": "too_few_distinct_matches"
+      },
+      "frame": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "d332e17be4f2705372198160f4f36e5ce216a97fbc0b0b4fefad570d77f98bb4",
+        "path": "wrong-scene.png",
+        "sha256": "e86b7d2773513c28591bfec29cb2daf9898bdd7bedf41fd6935137947565f657",
+        "size": [
+          960,
+          640
+        ],
+        "source": "wrong-scene"
+      },
+      "reason": "too_few_distinct_matches",
+      "reference": {
+        "decoder": "OpenCV 5.1.0 imread grayscale",
+        "gray8_sha256": "c7f34b84af57a41d8f86f1f13e8ec025a6cbb8bd28f6f678c9c646ba9fd58939",
+        "path": "reference.jpg",
+        "sha256": "0180c3da8b701c7816e333b32ca7a4987c8d5b1b5244938aed7ae4787a70ec9c",
+        "size": [
+          1920,
+          1280
+        ],
+        "source": "verify_controls.py reference.jpg seed=1729"
+      },
+      "status": "rejected"
+    }
+  },
+  "implementation_sha256": "6a56490e2120e15e71209c5cadeabdadc5b6c0557c06eb694a6950596399c2d5",
+  "numpy_version": "2.5.5",
+  "opencv_version": "5.1.0",
+  "out_of_range": {
+    "input_error": true
+  },
+  "schema_version": 1
+}

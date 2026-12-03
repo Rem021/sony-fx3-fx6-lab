@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import mmap
 import os
 from pathlib import Path
 import re
@@ -29,6 +30,7 @@ SLOT = re.compile(
     r"FX6_PRESENTER_SLOT idx=(\d+) tag=after_key .*? rtti=(\S+) sid=(0x[0-9a-f]+)"
 )
 DONE = re.compile(r"FX6_KEY_INJECT_DONE count=(\d+)")
+START = re.compile(r"FX6_KEY_INJECT_START tid=\d+ count=(\d+) settle_ms=(\d+)")
 ABORT = re.compile(r"APPFW_SEGV |FX6_ABORT_BT |FX6_STAGE_A_ABORT_BEFORE_LAUNCH|Kernel panic")
 
 # InfraInput events after the existing FX3 input mapping.
@@ -82,6 +84,8 @@ class Replay:
         step = len(self.checkpoints)
         if ABORT.search(line):
             raise ObservationError(f"Guest abort at {self.location()}: {line.strip()}")
+        if (start := START.search(line)) and int(start[1]) != len(STEPS):
+            raise ObservationError(f"Prepared guest reports {start[1]} replay steps, expected {len(STEPS)}")
         if key := KEY.search(line):
             number, phase, event, duration, rc, blit = key.groups()
             expected_phase = ("press", "release", None)[len(self.events)]
@@ -188,7 +192,8 @@ def observe(directory, timeout):
                     receipt["boot"]["fx6_appfw_pid"] = int(app[1])
                 replay.consume(line, lambda step: capture_frame(qmp, directory, step))
         receipt.update(input_completed=True, result="pass", value_readback="S-Cinetone",
-                       value_changed=False, shooting_hud_owner="FX6 procam presenter")
+                       value_changed=False, value_readback_kind="existing_value_after_reopen",
+                       shooting_hud_owner="FX6 procam presenter")
     except (OSError, EOFError, RuntimeError) as error:
         receipt.update(result="failed", error=str(error), pending_input=replay.events)
         print(f"Menu roundtrip: {error}", file=sys.stderr)
@@ -207,11 +212,54 @@ def fingerprint(path):
     return {"file": path.name, "sha256": digest.hexdigest()}
 
 
+def check_replay_guest(path):
+    """Check the existing native runner shim for its compiled UI replay markers."""
+    with path.open("rb") as stream, mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_READ) as archive:
+        members = [item for item in runner.scan_cpio(archive) if item["name"] == "usr/lib/libgrm-fbinit9.so"]
+        if len(members) == 1:
+            member = members[0]
+            begin = member["offset"]
+            end = begin + member["bytes"]
+            if all(archive.find(marker, begin, end) >= 0 for marker in (
+                b"FX6_KEY_INJECT_START ", b"FX6_KEY_INJECT_DONE ",
+            )):
+                return
+    raise ObservationError("BYOF guest lacks the compiled native UI replay; a boot baseline cannot emit replay keys")
+
+
+def evidence_dir(topic):
+    return Path(subprocess.check_output(
+        ["agent-governor", "test-dir", "--project", str(runner.REPO),
+         "--topic", topic, "--unique"], text=True,
+    ).strip())
+
+
 def main(argv):
     parser = argparse.ArgumentParser(prog="build_and_run_round.py menu-roundtrip", description=__doc__)
-    parser.add_argument("--guest-cpio", type=Path, required=True, help="Existing boot-ready BYOF guest")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--guest-cpio", type=Path, help="Existing boot-ready BYOF guest with native UI replay")
+    mode.add_argument("--historical-session", type=Path, help="Archived Round 19 hud run directory (offline)")
+    parser.add_argument("--input-manifest", type=Path, help="Original inputs.json for --historical-session")
     parser.add_argument("--timeout", type=int, choices=range(5, 181), metavar="5..180", default=125)
     args = parser.parse_args(argv)
+    if args.historical_session is not None:
+        if args.input_manifest is None:
+            parser.error("--historical-session requires --input-manifest")
+        from menu_history import verify_history
+
+        directory = evidence_dir("fx6-menu-history")
+        receipt = {"scope": "offline verification of retained QEMU history", "fresh_vm_run": False}
+        try:
+            receipt.update(verify_history(args.historical_session, args.input_manifest), result="pass")
+        except (ObservationError, OSError, ValueError, KeyError) as error:
+            receipt.update(result="failed", error=str(error))
+            print(f"Historical menu verification: {error}", file=sys.stderr)
+        path = directory / "history-verification.json"
+        path.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"Historical menu verification: {path}")
+        return 0 if receipt["result"] == "pass" else 1
+    if args.input_manifest is not None:
+        parser.error("--input-manifest requires --historical-session")
     assets = {
         "guest": args.guest_cpio.resolve(), "qemu": runner.QEMU_BIN,
         "kernel": runner.KERNEL_BIN, "dtb": runner.GUEST_DTB,
@@ -221,11 +269,12 @@ def main(argv):
             parser.error(f"Missing {name}: {path}")
     if not os.access(runner.QEMU_BIN, os.X_OK):
         parser.error(f"QEMU is not executable: {runner.QEMU_BIN}")
+    try:
+        check_replay_guest(assets["guest"])
+    except (ObservationError, OSError, ValueError) as error:
+        parser.error(str(error))
 
-    directory = Path(subprocess.check_output(
-        ["agent-governor", "test-dir", "--project", str(runner.REPO),
-         "--topic", "fx6-paint-look-roundtrip", "--unique"], text=True,
-    ).strip())
+    directory = evidence_dir("fx6-paint-look-roundtrip")
     print(f"Menu roundtrip evidence: {directory}", flush=True)
     (directory / "inputs.json").write_text(json.dumps(
         {name: fingerprint(path) for name, path in assets.items()}, indent=2,

@@ -6458,10 +6458,25 @@ def export_gpe0_pngs(
     rgba_alpha[2::4] = data[0::4]  # B
     rgba_alpha[3::4] = data[3::4]  # A
 
+    rgba_comp, transparent_px = composite_rgba(rgba_alpha, bg_rgb)
+    alpha_meta = write_rgba_png(out_dir / f"{stem}-alpha.png", FB_W, FB_H, bytes(rgba_alpha))
+    comp_meta = write_rgba_png(out_dir / f"{stem}-composited.png", FB_W, FB_H, rgba_comp)
+    return {
+        "stem": stem,
+        "backdrop_rgb": f"#{bg_rgb[0]:02x}{bg_rgb[1]:02x}{bg_rgb[2]:02x}",
+        "transparent_pixels": transparent_px,
+        "alpha_png": alpha_meta,
+        "composited_png": comp_meta,
+    }
+
+
+def composite_rgba(
+    rgba_alpha: Union[bytes, bytearray], bg_rgb: Tuple[int, int, int] = (0x16, 0x1A, 0x20),
+) -> Tuple[bytes, int]:
     bg_r, bg_g, bg_b = bg_rgb
-    rgba_comp = bytearray(FB_BYTES)
+    rgba_comp = bytearray(len(rgba_alpha))
     transparent_px = 0
-    for idx in range(0, FB_BYTES, 4):
+    for idx in range(0, len(rgba_alpha), 4):
         r = rgba_alpha[idx]
         g = rgba_alpha[idx + 1]
         b = rgba_alpha[idx + 2]
@@ -6483,15 +6498,7 @@ def export_gpe0_pngs(
             rgba_comp[idx + 2] = (b * a + bg_b * inv) // 255
         rgba_comp[idx + 3] = 255
 
-    alpha_meta = write_rgba_png(out_dir / f"{stem}-alpha.png", FB_W, FB_H, bytes(rgba_alpha))
-    comp_meta = write_rgba_png(out_dir / f"{stem}-composited.png", FB_W, FB_H, bytes(rgba_comp))
-    return {
-        "stem": stem,
-        "backdrop_rgb": f"#{bg_r:02x}{bg_g:02x}{bg_b:02x}",
-        "transparent_pixels": transparent_px,
-        "alpha_png": alpha_meta,
-        "composited_png": comp_meta,
-    }
+    return bytes(rgba_comp), transparent_px
 
 
 def decode_png_rgba_rows(png_bytes: bytes) -> Tuple[int, int, List[bytes]]:
@@ -6546,7 +6553,10 @@ def compute_png_pixel_diff(path_a: pathlib.Path, path_b: pathlib.Path) -> int:
 def analyze_gpe0_raw(raw_path: pathlib.Path) -> Dict[str, Any]:
     if not raw_path.exists():
         return {"present": False}
-    data = raw_path.read_bytes()
+    return analyze_gpe0_bytes(raw_path.read_bytes())
+
+
+def analyze_gpe0_bytes(data: bytes) -> Dict[str, Any]:
     total_px = len(data) // 4
     nz_px = 0
     counter: collections.Counter[int] = collections.Counter()

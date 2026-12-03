@@ -161,9 +161,38 @@ running on the FX3 platform. This profile moves row focus and checks the
 visible value on reopen. Its evidence scope excludes value changes, reboot
 persistence and the stock FX3 shooting HUD.
 
-The locally retained `guest-worker-pool-restore295.cpio` is an earlier boot
-baseline. In the fresh managed QEMU run it reached FX6 AppFw startup and
-timed out waiting for the first key event. See the [derived runtime receipt](../../reports/2026-12-03-fx6-paint-look-roundtrip/receipt.json).
+The locally retained `guest-worker-pool-restore295.cpio` is the recorded
+`PARENT_CPIO`. Its native shim has no compiled replay markers, so the command
+now diagnoses that input before starting QEMU. The previous run booted FX6
+AppFw and waited passively for the first event. That result describes the
+input and observer, with keyboard delivery and menu response still open.
+[Earlier runtime receipt](../../reports/2026-12-03-fx6-paint-look-roundtrip/receipt.json)
+
+### Verify the November 21 HUD replay offline
+
+```sh
+python3 -B outputs/fx6-native-presenter-closure/build_and_run_round.py menu-roundtrip \
+  --historical-session /path/to/20261121-codex-fx6-menu-session-112911-70471/run \
+  --input-manifest /path/to/fx6-menu-session-20261121/inputs.json
+```
+
+Point to the original `run` directory containing `summary.json`, `serial.log`,
+`menu-flow.json` and both PNG exports for steps 2–13. The verifier checks 14
+press/release pairs against the archived key profile and 12 screenshots
+against serial presenter snapshots and their reconstructed GPE0 pixels.
+The seven BYOF entries are matched against local assets using the runner's
+existing asset resolution. The original boot CPIO was a temporary build
+derived from the recorded parent. The verification records the parent and
+does not establish a hash for that temporary boot image.
+
+The archived replay shows 用户 → 基本设定 at step 7, restores the FX6 shooting
+HUD at step 11 and opens the 用户 top-level menu at step 12. The separate
+[r13c capture](../../reports/2026-11-14-round13-fx6-on-fx3-status-4lang-closure/assets/r13c-menu-3layer-paintlook-schinese-composited.png)
+shows 绘图/风格 → 场景文件 and 文件名称 `S-Cinetone`. Its alpha PNG reconstructs
+the full `844ebd…` GPE0 digest. The r13c frame establishes a displayed value.
+The 22-step VM profile moves row focus and compares the existing value on
+reopen. A new value submission and its readback remain untested.
+[Offline verification receipt](../../reports/2026-12-03-fx6-paint-look-roundtrip/historical-verification.json)
 
 ## 3. Summary of Closed Static & Runtime ABI Contracts (Rounds 1–7)
 

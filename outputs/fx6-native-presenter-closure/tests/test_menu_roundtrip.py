@@ -6,6 +6,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import menu_roundtrip as flow
+import menu_history as history
 
 
 class TestMenuRoundtrip(unittest.TestCase):
@@ -71,3 +72,16 @@ class TestMenuRoundtrip(unittest.TestCase):
         with self.assertRaisesRegex(flow.ObservationError, "Input ended at step 1"):
             self.replay.consume("FX6_KEY_INJECT_DONE count=1", self.frame)
         self.assertFalse(self.replay.done)
+
+    def test_wrong_guest_profile_is_rejected_before_step_zero(self):
+        with self.assertRaisesRegex(flow.ObservationError, "reports 14 replay steps, expected 22"):
+            self.replay.consume("FX6_KEY_INJECT_START tid=326 count=14 settle_ms=1500", self.frame)
+        self.assertFalse(self.replay.checkpoints)
+
+    def test_reviewed_paint_reference_pngs_reconstruct_raw_digest(self):
+        reference = history.verify_paint_reference()
+        self.assertEqual(reference["gpe0_sha256"], flow.PAINT_LOOK)
+
+    def test_history_requires_guest_completion(self):
+        with self.assertRaisesRegex(flow.ObservationError, "lacks a complete, unique replay"):
+            history.verify_serial("FX6_KEY_INJECT_START tid=326 count=14 settle_ms=1500")

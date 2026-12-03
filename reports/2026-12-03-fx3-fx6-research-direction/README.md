@@ -24,6 +24,8 @@
 | **硬件适配与个体校准** | 供体研究记录了 ND、SDI 等硬件差异及部分平台结构比对。外部经典 FX3 Open Gate 案例另指出读出窗口变更会涉及坏点坐标复验。[供体与 FX3 接口边界](../../work/fx3-color-port-20261027/FX6-donor-assessment-20261103/README.md#L36-L48) | 仍缺 FX3 的机身个体校准在适配后有效的实证，含黑电平、坏点与镜头校准。FX6 专属硬件项需要逐项确定支持状态，不能仅凭页面出现确认可用。 |
 | **RAW、颜色变换、监看与主录** | 离线比对确认 30 组 VENICE 描述与数据相同，并观察到局部构造和数据流。整片 FX6 文件复核给出解码尺寸与元数据。[FX6 供体实验证据](../../work/fx3-color-port-20261027/FX6-donor-assessment-20261103/README.md#L5-L17) · [PR #20 整片回执](https://github.com/Rem021/sony-fx3-fx6-lab/blob/133c177d3e2dd0c3e69e15a6d8f61e26b2471156/reports/2026-12-03-fx3-sol-media/public-original-receipt.json) | 完整 RAW 解读、实际颜色变换与处理先后仍未知。需分别获得 FX3 机屏或输出的监看画面、同次拍摄的主录原片及回放，方可核验各输出实际应用的设置与像素效果。 |
 
+**12 月 3 日色彩文件复核。** 所查公开来源未提供可配对的同机、同景、同曝光 RAW 与机内主录。两份 FX6 实拍 MXF 均被 ffprobe 判为 `tv`，各自首个 H.264 access unit 的 SPS 却标为 full range。原生首帧像素一致仅说明提取裸流未改变解码码值，FX6 的真实采集范围与 ISP 仍待验证。[色彩回执、数值与复算](fx6-color-input/REPORT.md)
+
 ## FX3 的 Open Gate 改到了哪里
 
 **Arcane Lantern 沿用 FX3 自身的拍摄程序和 XAVC 编码器，在运行时调整电影模式的传感器读出窗口、图像处理和缩放尺寸，使编码器收到更高的画面，再让 MP4 封装记录相应尺寸。** 后屏取景、机内回放与 XML 各有自己的尺寸解释。11 月 24 日的公开报告记录，测试者将一台经典 FX3 7.02 的 3840×2560 原片与同机位全幅照片配准，得到约 99.7% 以上的垂直视野覆盖。人为裁切拉伸的对照约为 84.3%。测试者据此确认额外的上下视野。逐个感光点如何读出、完整 RAW 成像算法和长录稳定性仍未由该实验证实。[原始视野与解码记录](https://github.com/ArcaneLantern/fx3-open-gate-test/blob/924b16ecc5bf6087f668023252ff0266d546ea23/FX3-UPSTREAM-TEST-REPORT-2026-11-24.md#field-of-view-not-just-pixel-count)

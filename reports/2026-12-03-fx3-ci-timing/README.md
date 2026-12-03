@@ -1,6 +1,6 @@
 # Phase 52 macOS CI 计时复核
 
-PR17–20 的 macOS `closure-gates` 在同一个 `test_02_fast_execution_and_candidate_ready` 超过了 5 秒。失败版本的工作流、Phase 52 测试和集成器文件 Git blob 一致，且 CI 已配置 `FX3_LAB_TEST_JOBS=1`。本机剖面定位到合成沙箱子进程和完整文件哈希占用主要时间。两个测试基础设施改动把本机同版本对照中位数从 2.417 秒降至 2.250 秒，约 6.9%。GitHub 托管 runner 的同一分片仍待验证。
+PR17–20 的 macOS `closure-gates` 在同一个 `test_02_fast_execution_and_candidate_ready` 超过了 5 秒。失败版本的工作流、Phase 52 测试和集成器文件 Git blob 一致，且 CI 已配置 `FX3_LAB_TEST_JOBS=1`。本机剖面定位到合成沙箱子进程和完整文件哈希占用主要时间。两个测试基础设施改动把本机同版本对照中位数从 2.417 秒降至 2.250 秒，约 6.9%。PR21 的托管运行仍能复现墙钟超限。
 
 ## 历史运行
 
@@ -27,7 +27,7 @@ Apple M5 Max，macOS 27.2.1，合成洁净模式，每次一个新的 Python 进
 - 两种记录器均记录 188 次打开，完整构建的墙钟中位数相差约 0.25 秒。按调用另行计时，原模式底层 `os.open` 合计 3.7–5.2 毫秒。
 - cProfile 单次观测中，原记录器的总窗为 2.739 秒，Phase 35 生命周期构建占 2.724 秒。剖面中观察到 14 次 Python 子进程创建、约 0.55 秒的哈希更新和约 0.11 秒的文件读取。跨线程时间包含重叠。这些阶段继续完整执行。
 - Phase 35 的 BusyBox 测试替身在一次 Phase 52 构建中被调用 30 次，每次都启动 `mkdir` 和 `touch`，即使目录和四个普通日志文件已经在位。保留直接记录器，单独对照按需初始化与原初始化，5 次墙钟中位数为 2.368 秒和 2.409 秒，子进程 CPU 中位数为 0.772 秒和 0.824 秒。场景清理删去日志后，替身仍会重建。
-- macOS 后台 QoS 的初测对照中，原记录器为 7.303–7.640 秒，直接记录器为 7.311–7.841 秒。说明该预算对主机调度敏感。托管 runner 的 CPU、文件系统与子进程分项没有历史剖面，无法从现有 CI 日志判定各因素的占比。
+- macOS 后台 QoS 的初测对照中，原记录器为 7.303–7.640 秒，直接记录器为 7.311–7.841 秒。该预算对主机调度敏感。PR17–20 的历史日志只给出总墙钟。
 
 | CPython 3.12.10 实际测试设置 | 5 次墙钟时间（秒） | 中位数 |
 | --- | --- | ---: |
@@ -36,11 +36,33 @@ Apple M5 Max，macOS 27.2.1，合成洁净模式，每次一个新的 Python 进
 
 前后所有样本的完整 JSON 字节一致，共 16,644 字节，SHA-256 为 `dbfe64226706cc00e10b28f891a59c427593b12b5904455ce4582cca97d2f734`。去除临时文件名的随机后缀后，46 组文件名和 flags 的计数一致。额外三组 `utility` QoS 对照的墙钟中位数为 2.460 → 2.337 秒，报告字节仍一致。
 
+## PR21 托管证据
+
+| 提交与运行 | 实际结果 |
+| --- | --- |
+| `95b9fd0fa` 正式验收 | 4/6 通过。macOS Phase 52 为 [5.676069 秒](https://github.com/Rem021/sony-fx3-fx6-lab/actions/runs/47114307947/job/144281057804)，Ubuntu Milestone 295 为 [15.257523 秒](https://github.com/Rem021/sony-fx3-fx6-lab/actions/runs/47114307947/job/144281057351)，均超过原阈值。 |
+| `18d5fef1a` 正式验收 | [六项均通过](https://github.com/Rem021/sony-fx3-fx6-lab/actions/runs/47123785196)。[macOS](https://github.com/Rem021/sony-fx3-fx6-lab/actions/runs/47123785196/job/144314503266) 和 [Ubuntu](https://github.com/Rem021/sony-fx3-fx6-lab/actions/runs/47123785196/job/144314503445) 的 `closure-gates` 都通过原 5 秒与 15 秒断言。 |
+| `18d5fef1a` 手动诊断的未插桩测试 | [macOS](https://github.com/Rem021/sony-fx3-fx6-lab/actions/runs/47123787413/job/144314521161) Phase 52 为 **6.966978 秒**，Milestone 295 通过。[Ubuntu](https://github.com/Rem021/sony-fx3-fx6-lab/actions/runs/47123787413/job/144314521689) Phase 52 通过，Milestone 295 为 **16.615834 秒**。 |
+
+下表来自与原测试分开的资源采样。子进程 CPU 统计包含在窗口内回收的进程，可能因并行超过墙钟。
+
+| 资源采样 | 墙钟秒 | 主进程 user / sys 秒 | 子进程 user / sys 秒 |
+| --- | ---: | ---: | ---: |
+| macOS Phase 52 | 5.910 | 1.882 / 1.262 | 0.785 / 1.551 |
+| macOS Milestone 295 | 14.561 | 0.003 / 0.004 | 15.889 / 3.218 |
+| Ubuntu Phase 52 | 2.960 | 2.183 / 0.467 | 0.283 / 0.597 |
+| Ubuntu Milestone 295 | 16.728 | <0.001 / 0.001 | 25.347 / 4.094 |
+
+macOS Phase 52 两次诊断都记录 188 次被测打开。资源遍历与剖面遍历的构建墙钟分别为 5.910 和 3.961 秒，主进程 CPU 分别为 3.144 和 3.096 秒，子进程 sys 则为 1.551 和 0.783 秒。Ubuntu Milestone 295 的 CLI 子树消耗了绝大部分 CPU，剖面中的 CLI 主进程缓冲读写约 10 毫秒。现有分项缺少对具体慢子进程及内部计算的归因，尚无证据支持进一步修改普通文件处理。[手动诊断完整运行](https://github.com/Rem021/sony-fx3-fx6-lab/actions/runs/47123787413)
+
+正式六项成功对应当次提交与运行。相同提交在独立未插桩作业仍超限，说明耗时波动依然存在。原工作流已恢复，临时脚本的源码和手动触发配置仍可在历史提交中复核。[诊断源码与配置 `18d5fef1adfe147b3137a8e0e80197d1df8d58fe`](https://github.com/Rem021/sony-fx3-fx6-lab/commit/18d5fef1adfe147b3137a8e0e80197d1df8d58fe)
+
 ## 验证结果
 
 - Phase 35、39、48、52 和 Stage A 的洁净生命周期定向测试共 113 项，全部通过。BYOF 验证确认 0 个供体文件，洁净审计通过。
 - 增量验证确认模拟目录和被清理的日志可重建，已有日志字节保留。对普通临时文件注入 `O_WRONLY` 打开，原只读断言仍报错。
 - 将修复后原测试置于 macOS 后台 QoS，真实墙钟为 7.559 秒，原 `assertLess(..., 5.0)` 按预期失败。正常运行保留同一单调时钟、完整计算与既有负例。
+- 撤去临时诊断后，以上 113 项与 Milestone 295 原 CLI 用例一起复测，共 114 项通过。BYOF 与洁净审计再次通过。
 
 ## 复测
 

@@ -524,7 +524,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_media.add_argument("--role", choices=("unknown", "main", "monitor", "proxy"), default="unknown",
                          help="Source role established by the caller")
     p_media.add_argument("--stream", type=int, help="ffprobe stream index, required for multiple video streams")
-    p_media.add_argument("--full-scan", action="store_true", help="Decode the selected video stream through EOF")
+    p_media.add_argument("--input-scope", choices=("file", "prefix"), default="file",
+                         help="Identify when the bytes supplied are only a prefix of the source file")
+    p_media_scan = p_media.add_mutually_exclusive_group()
+    p_media_scan.add_argument("--full-scan", action="store_true", help="Decode the selected video stream through EOF")
+    p_media_scan.add_argument("--sample-packets", type=int, default=64,
+                              help="Number of packets to sample from the start (default: 64)")
     p_media.add_argument("--timeout", type=float, default=180, help="Seconds per ffprobe invocation (default: 180)")
 
     p_ac = sub.add_parser(
@@ -756,10 +761,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if args.command == "audit-recording-media":
         if not math.isfinite(args.timeout) or args.timeout <= 0:
             p_media.error("--timeout must be a positive finite number")
+        if args.sample_packets <= 0:
+            p_media.error("--sample-packets must be positive")
         try:
             payload = audit_recording_media(
                 args.media, sidecar=args.sidecar, role=args.role, stream_index=args.stream,
-                full_scan=args.full_scan, timeout=args.timeout,
+                full_scan=args.full_scan, sample_packets=args.sample_packets,
+                input_scope=args.input_scope, timeout=args.timeout,
             )
         except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
             p_media.exit(1, f"audit-recording-media: {exc}\n")

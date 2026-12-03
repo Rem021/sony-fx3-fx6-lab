@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 from collections import Counter
+from fractions import Fraction
+import hashlib
 from itertools import islice
 import json
+import os
 from pathlib import Path
 import struct
 import subprocess
@@ -15,7 +18,7 @@ import xml.etree.ElementTree as ET
 OPEN_GATE_RASTERS = {(3840, 2560), (4224, 2816)}
 STREAM_FIELDS = (
     "index,id,codec_type,codec_name,codec_tag_string,profile,pix_fmt,width,height,"
-    "coded_width,coded_height,avg_frame_rate,r_frame_rate,nb_frames,"
+    "coded_width,coded_height,avg_frame_rate,r_frame_rate,nb_frames,duration_ts,time_base,field_order,"
     "sample_aspect_ratio,display_aspect_ratio,color_space,color_transfer,color_primaries"
 )
 
@@ -24,6 +27,17 @@ class Box(NamedTuple):
     kind: bytes
     payload: int
     end: int
+
+
+def _file_signature(info: os.stat_result) -> tuple[int, ...]:
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+
+def _fingerprint(source: BinaryIO) -> dict:
+    digest = hashlib.sha256()
+    for chunk in iter(lambda: source.read(1024 * 1024), b""):
+        digest.update(chunk)
+    return {"input_sha256": digest.hexdigest(), "input_size_bytes": source.tell()}
 
 
 def _boxes(source: BinaryIO, start: int, end: int) -> Iterator[Box]:
@@ -115,7 +129,16 @@ def _read_sony_sidecar(media: Path, sidecar: Path | None) -> dict:
     try:
         if not sidecar.is_file():
             raise ValueError("sidecar is not a local regular file")
-        root = ET.parse(sidecar).getroot()
+        with sidecar.open("rb") as source:
+            baseline = _file_signature(os.fstat(source.fileno()))
+            fingerprint = _fingerprint(source)
+            source.seek(0)
+            try:
+                root = ET.parse(source).getroot()
+            finally:
+                if _file_signature(sidecar.stat()) != baseline:
+                    raise ValueError("sidecar changed during audit")
+                evidence.update(fingerprint)
         namespace, _, root_name = root.tag.rpartition("}")
         if root_name != "NonRealTimeMeta":
             raise ValueError("expected a Sony NonRealTimeMeta root element")
@@ -153,12 +176,12 @@ def _ffprobe(media: Path, args: list[str], timeout: float) -> subprocess.Complet
     )
 
 
-def _scan_frames(media: Path, index: int, full_scan: bool, timeout: float) -> dict:
-    args = ["-select_streams", str(index), "-show_frames", "-show_entries",
+def _scan_frames(media: Path, index: int, packet_limit: int | None, timeout: float) -> dict:
+    args = ["-err_detect", "explode", "-select_streams", str(index), "-show_frames", "-show_entries",
             "frame=width,height", "-of", "compact=p=1:nk=0"]
-    scope = "full_video_stream" if full_scan else "first_64_packets"
-    if not full_scan:
-        args.extend(["-read_intervals", "%+#64"])
+    scope = "full_video_stream" if packet_limit is None else f"first_{packet_limit}_packets"
+    if packet_limit is not None:
+        args.extend(["-read_intervals", f"%+#{packet_limit}"])
     counts: Counter[tuple[int, int]] = Counter()
     try:
         process = _ffprobe(media, args, timeout)
@@ -187,14 +210,37 @@ def _scan_frames(media: Path, index: int, full_scan: bool, timeout: float) -> di
             "raster_classification": classification, "error": error or None}
 
 
+def _expected_frame_count(stream: dict, format_name: str) -> tuple[int | None, str | None]:
+    frames = str(stream.get("nb_frames"))
+    if frames.isdecimal() and int(frames) > 0:
+        return int(frames), "ffprobe_stream_nb_frames"
+
+    # For progressive AVC MXF, a stream tick can represent one video edit unit.
+    # Use exact rationals and leave other duration-based frame counts unspecified.
+    edit_units = stream.get("duration_ts")
+    if (format_name == "mxf" and stream.get("codec_name") == "h264"
+            and stream.get("field_order") == "progressive" and isinstance(edit_units, int) and edit_units > 0):
+        try:
+            frames_per_tick = Fraction(stream["time_base"]) * Fraction(stream["avg_frame_rate"])
+        except (KeyError, ValueError, ZeroDivisionError):
+            pass
+        else:
+            if frames_per_tick == 1:
+                return edit_units, "ffprobe_mxf_avc_edit_units"
+    return None, None
+
+
 def audit_recording_media(
     media: Path, *, sidecar: Path | None = None, role: str = "unknown", stream_index: int | None = None,
-    full_scan: bool = False, timeout: float = 180,
+    full_scan: bool = False, sample_packets: int = 64, input_scope: str = "file", timeout: float = 180,
 ) -> dict:
     """Return observations for one local clip. The caller supplies its provenance role."""
     media = media.absolute()
     if not media.is_file():
         raise ValueError("media input must be a local regular file")
+    with media.open("rb") as source:
+        baseline = _file_signature(os.fstat(source.fileno()))
+        fingerprint = _fingerprint(source)
     probe = _ffprobe(media, ["-show_entries", (
         f"stream={STREAM_FIELDS}:stream_disposition=attached_pic:stream_side_data=rotation:"
         "format=format_name,duration:format_tags=major_brand,compatible_brands"
@@ -216,12 +262,24 @@ def audit_recording_media(
             bmff = _read_bmff_video_headers(media, stream.get("id", ""))
         except (OSError, ValueError, struct.error) as exc:
             bmff = {"status": "unreadable", "error": str(exc)}
-    scan = _scan_frames(media, stream["index"], full_scan, timeout)
-    declared_frames = stream.get("nb_frames")
-    scan["frame_count_matches_stream_declaration"] = (
-        scan["decoded_frames"] == int(declared_frames)
-        if full_scan and scan["error"] is None and str(declared_frames).isdigit() else None
-    )
+    scan = _scan_frames(media, stream["index"], None if full_scan else sample_packets, timeout)
+    expected_frames, expected_source = _expected_frame_count(stream, container["format_name"])
+    count_matches = scan["decoded_frames"] == expected_frames if full_scan and expected_frames is not None else None
+    probe_diagnostics = probe.stderr.strip() or None
+    scan.update(expected_frames=expected_frames, expected_frames_source=expected_source,
+                frame_count_matches_stream_declaration=count_matches, full_scan_status="not_requested")
+    if full_scan:
+        if not scan["error"]:
+            if count_matches is False:
+                scan["error"] = f"decoded {scan['decoded_frames']} video frames; declared count is {expected_frames}"
+            elif probe_diagnostics:
+                scan["error"] = "initial ffprobe emitted errors; see probe_diagnostics"
+            elif input_scope == "prefix":
+                scan["error"] = "the caller supplied only a file prefix"
+        if scan["error"]:
+            scan["full_scan_status"] = "failed"
+        else:
+            scan["full_scan_status"] = "passed" if count_matches else "unconfirmed_frame_count"
     sony_xml = _read_sony_sidecar(media, sidecar)
     comparison = {}
     if scan["raster_classification"] in {"known_open_gate_raster", "other_raster"}:
@@ -233,15 +291,20 @@ def audit_recording_media(
         if sony_xml.get("declared_raster") is not None:
             comparison["xml_matches_decoded"] = raster == sony_xml["declared_raster"]
 
+    if _file_signature(media.stat()) != baseline:
+        raise ValueError("media input changed during audit")
+
     return {
         "schema": "fx3_recording_media_audit_v1",
         "file": media.name,
+        **fingerprint,
+        "input_scope": input_scope,
         "container": {"ffprobe": container, "bmff_video_headers": bmff},
         "video_stream": {"ffprobe": stream, "decode": scan},
         "sony_xml": sony_xml,
         "raster_comparison": comparison,
         "provenance": {"declared_role": role, "camera_origin_verified": False,
-                       "supports_main_recording_raster": role == "main" and bool(comparison),
+                       "supports_main_recording_raster": role == "main" and bool(comparison) and not scan["error"],
                        "live_monitor_verified": False, "sensor_coverage_verified": False},
-        "probe_diagnostics": probe.stderr.strip() or None,
+        "probe_diagnostics": probe_diagnostics,
     }

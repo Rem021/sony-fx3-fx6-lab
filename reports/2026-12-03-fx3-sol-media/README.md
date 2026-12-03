@@ -1,6 +1,6 @@
 # FX3 7.02 Open Gate 实录判读
 
-本线新增 `audit-recording-media`。它用 ffprobe 解码输入，独立比较可见帧栅格、MP4/MOV 的 `tkhd` 和 `stsd` 声明，以及 Sony XML 的 `VideoLayout`。本地真编码对照覆盖 3840×2160、3840×2560 和 4224×2816。12 月 2 日四段 FX3 原片仍缺本线独立复核。
+`audit-recording-media` 用 ffprobe 解码输入，独立比较可见帧栅格、MP4/MOV 的 `tkhd` 和 `stsd` 声明，以及 Sony XML 的 `VideoLayout`。本地真编码对照覆盖 3840×2160、3840×2560 和 4224×2816。本线也用发布者公开的 FX6 6.02 样片前缀实测了 3840×2560，经典 FX3 的 Open Gate 原片仍缺独立复核。
 
 ## 入口
 
@@ -12,14 +12,16 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=outputs/fx3-firmware-lab \
   --sidecar /path/to/T9287M01.XML --role main --full-scan
 ```
 
-- `video_stream.decode` 按 ffprobe 实际解出的帧统计尺寸和帧数。默认读取开头至多 64 个包，`--full-scan` 将所选视频流读至 EOF，并在容器有声明帧数时提供对照。扫描错误或零帧时返回非零状态。ffprobe 的流字段、像素宽高比和旋转另列，多视频轨需用 `--stream INDEX` 选定。 [ffprobe 文档](https://ffmpeg.org/ffprobe.html)
+- `input_sha256` 和 `input_size_bytes` 绑定实际读取的文件字节，SHA-256 按块计算。读取到的 Sony XML 也有单独的字节数和指纹。`--input-scope prefix` 标注调用者有意提供的原文件前缀。
+- `video_stream.decode` 按 ffprobe 实际解出的帧统计尺寸和帧数。默认读取开头至多 64 个包，可用 `--sample-packets` 调整。`--full-scan` 将所选视频流读至 EOF，帧数比对优先使用 `nb_frames`。对于逐行 AVC MXF，时间基和平均帧率恰为倒数时，可用轨道时长的编辑单元数核对。ffprobe 的流字段、像素宽高比和旋转另列。多视频轨需用 `--stream INDEX` 选定。 [ffprobe 文档](https://ffmpeg.org/ffprobe.html) · [FFmpeg MXF demuxer](https://ffmpeg.org/doxygen/trunk/mxfdec_8c_source.html)
+- 全扫描遇到诊断、零帧、已知帧数不符或调用者声明的前缀时返回非零，仍保留已解码的帧统计。`unconfirmed_frame_count` 表示解码读至 EOF、退出码为零，但缺可比对的声明帧数。`passed` 要求无诊断且帧数吻合，范围是所提供文件内选定的视频流。
 - `container` 给出 demuxer 及可用的 brand 字段。对 BMFF 文件，工具用轨道 ID 对应 `tkhd` 显示尺寸和各 `stsd` 视觉样本条目。容器声明采用独立的二进制读取。 [FFmpeg MOV demuxer](https://ffmpeg.org/doxygen/trunk/mov_8c_source.html)
 - `sony_xml` 可通过参数指定，也会按同目录同片名的 `<stem>M01.XML` 查找，匹配忽略大小写。XML 尺寸、机身标识和 `MonitoringDescriptions` 都是文件声明。同名匹配仅说明命名关系。`raster_comparison` 的 `null` 表示相应声明缺失或不可读。
 - `--role main` 由调用者依据素材来源声明。`monitor`、`proxy` 和默认的 `unknown` 不给出主录栅格证据。3840×2560 与 4224×2816 是已报道的栅格候选。传感器实际覆盖、机身型号和固件、监看或机内回放几何都需要独立证据。`--full-scan` 的范围是所选视频流。
 
 ## 本地实测
 
-所有片段由 FFmpeg 本地生成，视频留在 `agent-governor` 临时目录。回执含输入 SHA-256、实际解码尺寸和比对字段。 [对照回执](control-receipt.json)
+以下对照片段由 FFmpeg 本地生成，视频留在 `agent-governor` 临时目录。已有回执记录首次对照，当前脚本也覆盖输入指纹和全扫描退出状态。 [首次对照回执](control-receipt.json)
 
 | 对照 | 实测结果 |
 | --- | --- |
@@ -28,6 +30,7 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=outputs/fx3-firmware-lab \
 | 改名为 `.MP4` 的 Matroska 监看样例 | 识别为 Matroska/WebM demuxer，解出 3840×2560，主录证据为否。 |
 | 4224×2816 HEVC 裸流 | 解出 4 帧 4224×2816，demuxer 为 HEVC。 |
 | 混合栅格、双视频轨、伪 `.MP4` | 混合栅格单独标记。双轨要求指定索引，指定后校对选定轨的容器头。伪 `.MP4` 被拒绝。 |
+| 声明 5 帧、实际可解 4 帧 | 旧 CLI 返回 0，更新后返回 1，保留 4 帧的栅格观察并标记全扫描失败。另有截断码流和显式前缀对照，均返回 1。 |
 
 复跑需要带 libx264 与 libx265 的 FFmpeg 和同套 ffprobe。在仓库根目录运行，结果写入唯一临时目录。
 
@@ -40,5 +43,27 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=outputs/fx3-firmware-lab \
 
 ## 发布者证据
 
+- 11 月 24 日经典 FX3 `ILME-FX3` 7.02 报告列出 `YM_1701.MP4`、`YM_1702.MP4` 和 `YM_1702M01.XML` 的完整 SHA-256。原报告说明原始录像未随文提供。本轮按片名、哈希和项目素材核对，未找到能与这些哈希相互印证的媒体或 XML，因此这两段的解码与视野结果仍归该报告。 [11 月 24 日原报告](https://github.com/ArcaneLantern/fx3-open-gate-test/blob/924b16ecc5bf6087f668023252ff0266d546ea23/FX3-UPSTREAM-TEST-REPORT-2026-11-24.md)
 - Titu63 在 12 月 2 日报告 ILME-FX3 7.02 的 T9283、T9285、T9286（23.976p）和 T9287（25p）皆为 3840×2560，MP4 轨头与样本条目一致，四段均通过视频解码。作者在 NTSC 三段下记录 Sony XML 仍报 3840×2160，在 PAL 段下记录 T9287 为 552 帧、22.08 秒。3∶2 取景观察也来自该作者。评论正文和该 issue 的评论列表未提供原片下载链接。本地工作树和 `Projects/Mac` 范围内也未找到对应片号的媒体。 [12 月 2 日原帖](https://github.com/ArcaneLantern/fx3-open-gate-test/issues/15#issuecomment-7357680924) · [评论 API](https://api.github.com/repos/ArcaneLantern/fx3-open-gate-test/issues/15/comments)
 - 同日的回放报告另有一份公开附件。检查其 ZIP 目录得到 341 项，常见视频、裸流和嵌套 ZIP 扩展名均无匹配。11 月 29 日的 4224×2816 与 12 月 2 日的机内回放也只采用发布者报告，本线结果仅覆盖文件解析。 [回放报告及附件](https://github.com/ArcaneLantern/fx3-open-gate-test/issues/20) · [4224×2816 发布者记录](https://github.com/ArcaneLantern/fx3-open-gate-test/issues/13)
+
+## 公开 FX6 样片的字节回执
+
+从发布者链接重新读取 ZIP 的前 12 MiB，解压出首个成员 `THICCFX6-0143.MXF` 的 14,003,122 字节前缀。该前缀 SHA-256 为 `fffba72da452ee1393513867b71829b19f3b94c56f7aee899e2fc8a57ee3c69b`，与项目先前记录一致。Sony `ILME-FX6V` 6.02 和原文件 472 帧是发布者标注。文件已读部分的指纹只绑定该前缀。 [发布者报告](https://github.com/ArcaneLantern/fx6-open-gate-test/issues/2) · [公开样片](https://drive.google.com/file/d/14EGkxqqqSgyiey3yXhSgbRKi45BtQPVk/view) · [项目先前记录](../2026-12-03-fx3-fx6-research-direction/README.md)
+
+| 本轮 CLI | 实际结果 |
+| --- | --- |
+| `--input-scope prefix --sample-packets 6` | 退出码 0，6 帧均为 3840×2560、H.264 High 4:2:2 Intra、10-bit，轨道帧率 24000/1001。 |
+| `--input-scope prefix --full-scan` | 退出码 1，解出 10 帧 3840×2560，随后遇到截断前缀的解码诊断。MXF 轨道声明 472 个编辑单元，全扫描失败。 |
+
+回执中解码器对象地址已省略。复跑用公开 HTTP Range，无需账户。文件和解压产物保留在唯一临时目录。 [公开样片回执](public-prefix-receipt.json)
+
+```sh
+media_scratch="$(agent-governor scratch --topic fx3-sol-media-public --unique)"
+curl -fLsS --retry 2 --max-time 180 --range 0-12582911 --max-filesize 12582912 \
+  -o "$media_scratch/asset.zip.part" \
+  'https://drive.usercontent.google.com/download?id=14EGkxqqqSgyiey3yXhSgbRKi45BtQPVk&export=download&confirm=t' && \
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=outputs/fx3-firmware-lab \
+  python3 reports/2026-12-03-fx3-sol-media/verify_public_prefix.py "$media_scratch/asset.zip.part" \
+  > "$media_scratch/public-prefix-receipt.json"
+```

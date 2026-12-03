@@ -32,11 +32,13 @@ def audit(path, *args, status=0):
     result = subprocess.run([sys.executable, "-m", "fx3_firmware_lab", "audit-recording-media", str(path), *args],
                             capture_output=True, text=True)
     assert result.returncode == status, (result.returncode, result.stdout, result.stderr)
-    if status != 0:
+    if not result.stdout:
         return result.stderr
 
     report = json.loads(result.stdout)
-    report["input_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    with path.open("rb") as source:
+        assert report["input_sha256"] == hashlib.file_digest(source, "sha256").hexdigest()
+    assert report["input_size_bytes"] == path.stat().st_size
     return report
 
 
@@ -52,6 +54,8 @@ def main(scratch):
     mixed = root / "synthetic-mixed.h264"
     multi = root / "synthetic-two-tracks.mp4"
     invalid = root / "synthetic-invalid.MP4"
+    wrong_count = root / "synthetic-wrong-count.mp4"
+    truncated = root / "synthetic-truncated.mp4"
 
     encode_avc(uhd, "3840x2160")
     encode_avc(taller, "3840x2560")
@@ -68,6 +72,14 @@ def main(scratch):
     struct.pack_into(">I", data, tkhd + 84, 2160 << 16)
     struct.pack_into(">H", data, avc1 + 30, 2160)
     stale.write_bytes(data)
+
+    # Keep the four encoded samples while declaring five timed samples.
+    data = bytearray(taller.read_bytes())
+    stts = data.index(b"stts")
+    assert struct.unpack_from(">II", data, stts + 8) == (1, 4)
+    struct.pack_into(">I", data, stts + 12, 5)
+    wrong_count.write_bytes(data)
+    truncated.write_bytes(taller.read_bytes()[:-25000])
 
     ffmpeg("-i", str(taller), "-map", "0:v", "-c", "copy", "-f", "matroska", str(wrong_extension))
     ffmpeg("-f", "lavfi", "-i", "testsrc2=size=4224x2816:rate=24000/1001", "-frames:v", "4",
@@ -88,6 +100,9 @@ def main(scratch):
         "tkhd_matches_decoded": True, "stsd_matches_decoded": [True], "xml_matches_decoded": False,
     }
     assert negative["sony_xml"]["monitoring_metadata"][0]["value"] == "synthetic.cube"
+    with (root / "synthetic-uhdM01.XML").open("rb") as source:
+        assert negative["sony_xml"]["input_sha256"] == hashlib.file_digest(source, "sha256").hexdigest()
+    assert negative["video_stream"]["decode"]["full_scan_status"] == "passed"
 
     mismatch = audit(stale, "--role", "main", "--full-scan")
     assert mismatch["video_stream"]["decode"]["raster_classification"] == "known_open_gate_raster"
@@ -110,6 +125,7 @@ def main(scratch):
     assert elementary["container"]["ffprobe"]["format_name"] == "hevc"
     assert elementary["video_stream"]["decode"]["raster_classification"] == "known_open_gate_raster"
     assert elementary["video_stream"]["decode"]["frame_rasters"] == [{"raster": [4224, 2816], "frames": 4}]
+    assert elementary["video_stream"]["decode"]["full_scan_status"] == "unconfirmed_frame_count"
     assert not elementary["provenance"]["supports_main_recording_raster"]
 
     mixed_report = audit(mixed, "--role", "main", "--full-scan")
@@ -125,9 +141,31 @@ def main(scratch):
     invalid_error = audit(invalid, status=1)
     assert "Invalid data found" in invalid_error or "moov atom not found" in invalid_error
 
+    count_failure = audit(wrong_count, "--role", "main", "--full-scan", status=1)
+    count_scan = count_failure["video_stream"]["decode"]
+    assert count_scan["full_scan_status"] == "failed"
+    assert count_scan["expected_frames"] == 5 and count_scan["decoded_frames"] == 4
+    assert count_scan["frame_count_matches_stream_declaration"] is False
+    assert not count_failure["provenance"]["supports_main_recording_raster"]
+    assert count_failure["probe_diagnostics"] is None
+
+    decode_failure = audit(truncated, "--role", "main", "--full-scan", status=1)
+    decode_scan = decode_failure["video_stream"]["decode"]
+    assert decode_scan["full_scan_status"] == "failed"
+    assert decode_scan["raster_classification"] == "unverified"
+    assert not decode_failure["provenance"]["supports_main_recording_raster"]
+    assert decode_scan["error"]
+
+    # A clean decode of an explicitly partial source still cannot pass as a full scan.
+    prefix_failure = audit(taller, "--input-scope", "prefix", "--full-scan", status=1)
+    prefix_scan = prefix_failure["video_stream"]["decode"]
+    assert prefix_scan["frame_count_matches_stream_declaration"] is True
+    assert prefix_scan["full_scan_status"] == "failed" and "prefix" in prefix_scan["error"]
+
     version = subprocess.check_output(["ffprobe", "-version"], text=True).splitlines()[0]
     return {"source": "locally generated synthetic video controls", "ffprobe": version,
-            "cases": [negative, mismatch, monitor, elementary, mixed_report, selected],
+            "cases": [negative, mismatch, monitor, elementary, mixed_report, selected,
+                      count_failure, decode_failure, prefix_failure],
             "rejected_inputs": {"ambiguous_video_tracks": "explicit stream selection required",
                                 "non_video_mp4_name": "ffprobe rejected invalid video input"}}
 

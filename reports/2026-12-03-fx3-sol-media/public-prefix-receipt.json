@@ -1,0 +1,171 @@
+{
+  "archive_range": {
+    "first_byte": 0,
+    "last_byte": 12582911,
+    "sha256": "d0dbd086cb7a1388600def104161999b7b2a41f2ca3a29d69f26ff6fad21f1f0"
+  },
+  "attempt_to_scan_prefix_through_eof": {
+    "exit_code": 1,
+    "receipt": {
+      "container": {
+        "bmff_video_headers": {
+          "status": "not_applicable"
+        },
+        "ffprobe": {
+          "duration": "19.686333",
+          "format_name": "mxf",
+          "tags": {}
+        }
+      },
+      "file": "THICCFX6-0143-prefix.MXF",
+      "input_scope": "prefix",
+      "input_sha256": "fffba72da452ee1393513867b71829b19f3b94c56f7aee899e2fc8a57ee3c69b",
+      "input_size_bytes": 14003122,
+      "probe_diagnostics": null,
+      "provenance": {
+        "camera_origin_verified": false,
+        "declared_role": "unknown",
+        "live_monitor_verified": false,
+        "sensor_coverage_verified": false,
+        "supports_main_recording_raster": false
+      },
+      "raster_comparison": {},
+      "schema": "fx3_recording_media_audit_v1",
+      "sony_xml": {
+        "status": "missing"
+      },
+      "video_stream": {
+        "decode": {
+          "decoded_frames": 10,
+          "error": "[h264 @ <address>] corrupted macroblock 83 47 (total_coeff=-1)\n[h264 @ <address>] error while decoding MB 83 47",
+          "expected_frames": 472,
+          "expected_frames_source": "ffprobe_mxf_avc_edit_units",
+          "frame_count_matches_stream_declaration": false,
+          "frame_rasters": [
+            {
+              "frames": 10,
+              "raster": [
+                3840,
+                2560
+              ]
+            }
+          ],
+          "full_scan_status": "failed",
+          "raster_classification": "unverified",
+          "scope": "full_video_stream"
+        },
+        "ffprobe": {
+          "avg_frame_rate": "24000/1001",
+          "codec_name": "h264",
+          "codec_tag_string": "[0][0][0][0]",
+          "codec_type": "video",
+          "coded_height": 2560,
+          "coded_width": 3840,
+          "color_space": "bt709",
+          "display_aspect_ratio": "3:2",
+          "disposition": {
+            "attached_pic": 0
+          },
+          "duration_ts": 472,
+          "field_order": "progressive",
+          "height": 2560,
+          "index": 0,
+          "pix_fmt": "yuv422p10le",
+          "profile": "High 4:2:2 Intra",
+          "r_frame_rate": "24000/1001",
+          "sample_aspect_ratio": "1:1",
+          "time_base": "1001/24000",
+          "width": 3840
+        }
+      }
+    }
+  },
+  "bounded_sample": {
+    "exit_code": 0,
+    "receipt": {
+      "container": {
+        "bmff_video_headers": {
+          "status": "not_applicable"
+        },
+        "ffprobe": {
+          "duration": "19.686333",
+          "format_name": "mxf",
+          "tags": {}
+        }
+      },
+      "file": "THICCFX6-0143-prefix.MXF",
+      "input_scope": "prefix",
+      "input_sha256": "fffba72da452ee1393513867b71829b19f3b94c56f7aee899e2fc8a57ee3c69b",
+      "input_size_bytes": 14003122,
+      "probe_diagnostics": null,
+      "provenance": {
+        "camera_origin_verified": false,
+        "declared_role": "unknown",
+        "live_monitor_verified": false,
+        "sensor_coverage_verified": false,
+        "supports_main_recording_raster": false
+      },
+      "raster_comparison": {
+        "stsd_matches_decoded": null,
+        "tkhd_matches_decoded": null,
+        "xml_matches_decoded": null
+      },
+      "schema": "fx3_recording_media_audit_v1",
+      "sony_xml": {
+        "status": "missing"
+      },
+      "video_stream": {
+        "decode": {
+          "decoded_frames": 6,
+          "error": null,
+          "expected_frames": 472,
+          "expected_frames_source": "ffprobe_mxf_avc_edit_units",
+          "frame_count_matches_stream_declaration": null,
+          "frame_rasters": [
+            {
+              "frames": 6,
+              "raster": [
+                3840,
+                2560
+              ]
+            }
+          ],
+          "full_scan_status": "not_requested",
+          "raster_classification": "known_open_gate_raster",
+          "scope": "first_6_packets"
+        },
+        "ffprobe": {
+          "avg_frame_rate": "24000/1001",
+          "codec_name": "h264",
+          "codec_tag_string": "[0][0][0][0]",
+          "codec_type": "video",
+          "coded_height": 2560,
+          "coded_width": 3840,
+          "color_space": "bt709",
+          "display_aspect_ratio": "3:2",
+          "disposition": {
+            "attached_pic": 0
+          },
+          "duration_ts": 472,
+          "field_order": "progressive",
+          "height": 2560,
+          "index": 0,
+          "pix_fmt": "yuv422p10le",
+          "profile": "High 4:2:2 Intra",
+          "r_frame_rate": "24000/1001",
+          "sample_aspect_ratio": "1:1",
+          "time_base": "1001/24000",
+          "width": 3840
+        }
+      }
+    }
+  },
+  "ffprobe": "ffprobe version 9.1-https://www.martin-riedl.de Copyright (c) 2007-2026 the FFmpeg developers",
+  "public_asset": "https://drive.google.com/file/d/14EGkxqqqSgyiey3yXhSgbRKi45BtQPVk/view",
+  "publisher_camera_claim": {
+    "firmware": "6.02",
+    "model": "ILME-FX6V",
+    "source_member": "THICCFX6-0143.MXF"
+  },
+  "publisher_report": "https://github.com/ArcaneLantern/fx6-open-gate-test/issues/2"
+}

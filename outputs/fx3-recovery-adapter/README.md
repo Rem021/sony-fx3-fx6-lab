@@ -16,7 +16,7 @@
 | `build` | 保存完整输入，动态定位SquashFS压缩片段，生成固定长度候选和变换清单；再次解析核对 |
 | `verify` | 复核完整原件与候选SHA、全部允许范围、压缩流及新库内容 |
 | `diagnose` | 将本地镜像分为原件、候选、已知范围混合或未知状态；不自动修复 |
-| `rollback` | 在新目录生成与备份逐字节相同的原镜像；不是向机身写回 |
+| `rollback` | 在新目录恢复备份、重开文件并逐字节回读校验，然后写主机文件恢复回执 |
 | `capture-local` | 从已保存的完整本地p1文件逐块读取、留档、关闭来源，再组装和回读镜像 |
 | `verify-capture` | 用外部提供的SHA复核完整读取记录、三组清单、383块数据和镜像；不证明机身来源 |
 | `assemble-worker` | 解码已保存的三组工作器格式文件，核对请求、精确长度、范围、设备号及CRC，再在本地重组；不加载C代码 |
@@ -50,7 +50,20 @@ python3 -B -m fx3_recovery rollback \
 
 再次运行须换输出目录名。检查报告中的`flashable`、`hardware_validated`和`current_body_p1_identity_verified`始终为false。命令没有`--execute`或`--flash`，不能用上述结果启动机身刷写。
 
+`rollback` 先校验清单的机型、目标固件版本、原件与候选的长度和 SHA-256，再确认输入与其中一份逐字节相同。`7.02` 是此包格式声明的目标固件版本，历史输入版本仍以原件指纹为准。新目录中的 `restored.p1` 同步后，由同一目录描述符重新打开并回读。回执 `receipt.json` 在字节一致后写出，`restored_bytes` 和 `restored_sha256` 均取自回读。回读失败时命令返回 `REJECTED`，保留现场并且没有成功回执。`VERIFIED_LOCAL_FILE_RESTORE_ONLY` 表示主机文件恢复通过，`camera_restore_proven` 和 `camera_cold_boot_verified` 都为 `false`。
+
 已有本地完整快照时，`build --scope unverified-snapshot --body-tag <64位十六进制摘要>`可以记录操作员提供的分组标记。输入须为25,100,288字节且两库全部匹配；标记不得填原始序列号。**这只是本地关联，不是机身身份验证或采集回执。**默认`reference`只接受两份固定官方历史原件。输入应是`cnflasha1`类逻辑／已解密视图，不是完整BODYDATA.DAT或未经识别的物理密文。
+
+### 合成样本复核
+
+在仓库根运行以下命令。测试经 `rollback` 的 CLI 分发，使用 28 字节的合成原件和候选。P1 指纹表、格式检查和候选重建检查使用测试夹具，清单绑定、长度、SHA-256、文件写入和回读走生产实现。
+
+```sh
+restore_scratch=$(agent-governor scratch --project "$PWD" --topic fx3-offline-restore --unique)
+FX3_FX6_FORCE_CLEAN_ROOM=1 python3 -B outputs/fx3-recovery-adapter/tests/test_rollback.py "$restore_scratch/cases"
+```
+
+2026-12-03 本机复核通过 6 项测试。原件和候选两种输入都恢复出 28 字节，回读 SHA-256 为 `5514e339a983a64da962dc6feaf233dd37a87279d92d2298c743b07e54c19252`。旧入口在注入 27 字节截断或同长位翻转后都返回 0 并留下成功回执，且回执 SHA-256 与实测读回不一致。修订后两种写入故障均返回 2，只保留失败产物。错误机型、错误目标版本、截断或损坏的备份、未知输入、链接及 FIFO 均被拒绝，已有路径和源文件保持原样。
 
 ## 0.2 定长读取与留档
 

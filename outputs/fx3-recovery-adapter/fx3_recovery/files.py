@@ -134,9 +134,12 @@ def local_path(path, allow_donor_roots=False):
 
 
 def read_file(path, limit):
-    p = local_path(path, allow_donor_roots=True)
+    return _read_regular_file(local_path(path, allow_donor_roots=True), limit)
+
+
+def _read_regular_file(path, limit, *, dir_fd=None):
     require(hasattr(os, 'O_NOFOLLOW'), 'this build requires POSIX O_NOFOLLOW')
-    fd = os.open(p, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=dir_fd)
     try:
         before = os.fstat(fd)
         require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1, 'single-link regular file required; no device/FIFO input')

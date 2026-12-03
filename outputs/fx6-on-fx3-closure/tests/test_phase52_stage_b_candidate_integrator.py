@@ -79,11 +79,8 @@ class TestPhase52StageBCandidateIntegrator(unittest.TestCase):
             return real_open(path, flags, *args, **kwargs)  # type: ignore[arg-type]
 
         t0 = time.monotonic()
-        with (
-            mock.patch("fx6_closure.stage_b_candidate_integrator.os.open", side_effect=_spy_open),
-            mock.patch("fx3_recovery.emmc_dump_forensic_verifier.os.open", side_effect=_spy_open),
-            mock.patch("fx6_closure.patcher.os.open", side_effect=_spy_open),
-        ):
+        # All three callers share the same os module.
+        with mock.patch.object(os, "open", new=_spy_open):
             cls.dossier = build_stage_b_integrated_dossier()
         cls.build_elapsed_s = time.monotonic() - t0
         cls.dossier_dict = cls.dossier.to_dict()

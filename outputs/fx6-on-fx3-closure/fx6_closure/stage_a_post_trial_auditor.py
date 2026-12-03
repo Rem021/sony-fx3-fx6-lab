@@ -1008,8 +1008,11 @@ KMOD_TABLE="${{SANDBOX_ROOT}}/tmp/mock_kmods.tbl"
 EVENT_LOG="${{SANDBOX_ROOT}}/tmp/mock_events.log"
 VIOLATIONS="${{SANDBOX_ROOT}}/tmp/mock_sandbox_violations.log"
 WBI_VIOLATIONS="${{SANDBOX_ROOT}}/tmp/mock_wbi_writes.log"
-mkdir -p "${{SANDBOX_ROOT}}/tmp"
-touch "$MNT_TABLE" "$LOOP_TABLE" "$KMOD_TABLE" "$EVENT_LOG"
+[ -d "${{SANDBOX_ROOT}}/tmp" ] || mkdir -p "${{SANDBOX_ROOT}}/tmp"
+# Scenario resets can remove these tables. Only recreate them when needed.
+if [ ! -e "$MNT_TABLE" ] || [ ! -e "$LOOP_TABLE" ] || [ ! -e "$KMOD_TABLE" ] || [ ! -e "$EVENT_LOG" ]; then
+    touch "$MNT_TABLE" "$LOOP_TABLE" "$KMOD_TABLE" "$EVENT_LOG"
+fi
 
 arm_absent_flag() {{
     if [ -e "${{SANDBOX_ROOT}}/tmp/mod_arm_once" ]; then

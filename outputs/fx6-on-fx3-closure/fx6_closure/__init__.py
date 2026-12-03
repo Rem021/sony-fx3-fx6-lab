@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys as _sys
+from importlib import import_module as _import_module
 from pathlib import Path as _Path
 
 _sys.dont_write_bytecode = True
@@ -31,6 +32,35 @@ from .donor_paths import (
 _ensure_unicorn_site_on_sys_path()
 
 __version__ = "26.0.0"
+
+
+# Keep the later verifier exports available without loading their modules on
+# every package import. Export groups use the same names and aliases as __all__.
+_lazy_exports: dict[str, tuple[str, str]] = {}
+_lazy_submodules: set[str] = set()
+
+
+def _defer_exports(module: str, exports: str) -> None:
+    _lazy_submodules.add(module)
+    for entry in exports.strip().rstrip(",").split(","):
+        original, _, alias = entry.strip().partition(" as ")
+        _lazy_exports[alias or original] = (module, original)
+
+
+def __getattr__(name: str):
+    if name in _lazy_submodules:
+        return _import_module(f".{name}", __name__)
+    if name not in _lazy_exports:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    module, original = _lazy_exports[name]
+    value = getattr(_import_module(f".{module}", __name__), original)
+    globals()[name] = value
+    return value
+
+
+def __dir__() -> list[str]:
+    return sorted(globals().keys() | _lazy_exports.keys() | _lazy_submodules)
+
 
 from .ap_cp_imaging_pipeline_verifier import (
     PHASE_18_SCHEMA,
@@ -1988,7 +2018,7 @@ from .realhw_milestone295_master_gate import (
     verify_milestone_295_master_gate,
     verify_realhw_milestone295_master_gate,
 )
-from .realhw_lens_comp_af_illuminator_copy_slot_and_evf_absence_verifier import (
+_defer_exports("realhw_lens_comp_af_illuminator_copy_slot_and_evf_absence_verifier", """
     P302_AEL_WITH_SHUTTER_THREE_MODES,
     P302_AF_ASSIST_RESID16_HEX,
     P302_AF_ILLUMINATOR_BKID,
@@ -2125,8 +2155,8 @@ from .realhw_lens_comp_af_illuminator_copy_slot_and_evf_absence_verifier import 
     render_phase302_markdown,
     run_lens_comp_af_illuminator_copy_slot_and_evf_absence_preflight,
     verify_phase302_report,
-)
-from .realhw_dial_customize_lut_embed_steadyshot_and_streaming_verifier import (
+""")
+_defer_exports("realhw_dial_customize_lut_embed_steadyshot_and_streaming_verifier", """
     P307_ACTIVE_LOCKOUT_MIN_FPS,
     P307_CHECK_GROUP_A_ID,
     P307_CHECK_GROUP_B_ID,
@@ -2240,8 +2270,8 @@ from .realhw_dial_customize_lut_embed_steadyshot_and_streaming_verifier import (
     render_phase307_markdown,
     run_dial_customize_lut_embed_steadyshot_and_streaming_preflight,
     verify_phase307_report,
-)
-from .realhw_milestone311_master_gate import (
+""")
+_defer_exports("realhw_milestone311_master_gate", """
     CROSS_MODEL_FLASH_AUTHORIZED as P311_CROSS_MODEL_FLASH_AUTHORIZED,
     MILESTONE311_SCHEMA_VERSION,
     P311_BASELINE_PNG_MAX_OBSERVED_BYTES,
@@ -2288,8 +2318,8 @@ from .realhw_milestone311_master_gate import (
     verify_milestone_311_cli,
     verify_milestone_311_master_gate,
     verify_realhw_milestone311_master_gate,
-)
-from .realhw_bright_mon_shotmark_big6_home_and_ssh_auth_verifier import (
+""")
+_defer_exports("realhw_bright_mon_shotmark_big6_home_and_ssh_auth_verifier", """
     P316_BIG6_SIX_TILES,
     P316_BRIGHT_MONITORING_RESID16_HEX,
     P316_BULB_BASE_RESID16_HEX,
@@ -2418,8 +2448,8 @@ from .realhw_bright_mon_shotmark_big6_home_and_ssh_auth_verifier import (
     render_phase316_markdown,
     run_bright_mon_shotmark_big6_home_and_ssh_auth_preflight,
     verify_phase316_report,
-)
-from .realhw_rec_media_autoswitch_proxy_cloud_mymenu_and_ftpes_verifier import (
+""")
+_defer_exports("realhw_rec_media_autoswitch_proxy_cloud_mymenu_and_ftpes_verifier", """
     P321_AF_ASSIST_INCOMPATIBLE_LENSES,
     P321_AF_SUBJ_SHIFT_SENS_DEFAULT,
     P321_AF_SUBJ_SHIFT_SENS_MAX,
@@ -2549,8 +2579,8 @@ from .realhw_rec_media_autoswitch_proxy_cloud_mymenu_and_ftpes_verifier import (
     render_phase321_markdown,
     run_rec_media_autoswitch_proxy_cloud_mymenu_and_ftpes_preflight,
     verify_phase321_report,
-)
-from .realhw_shoe_audio_4ch_subject_recog_hdmi_raw_desqueeze_and_varshutter_verifier import (
+""")
+_defer_exports("realhw_shoe_audio_4ch_subject_recog_hdmi_raw_desqueeze_and_varshutter_verifier", """
     P329_ANTI_FLICKER_SHOOT_RESID16_HEX,
     P329_APSC_LOCKED_OUT_4K_FORMATS,
     P329_APSC_STILL_MAX_SIZE_LABEL,
@@ -2698,8 +2728,8 @@ from .realhw_shoe_audio_4ch_subject_recog_hdmi_raw_desqueeze_and_varshutter_veri
     render_phase329_markdown,
     run_shoe_audio_4ch_subject_recog_hdmi_raw_desqueeze_and_varshutter_preflight,
     verify_phase329_report,
-)
-from .realhw_breathing_camid_copyright_powersave_zoom_ciz_rawcomp_and_usblun_verifier import (
+""")
+_defer_exports("realhw_breathing_camid_copyright_powersave_zoom_ciz_rawcomp_and_usblun_verifier", """
     P334_BASE_UXC_FORMAT_PROMPT_RESIDS,
     P334_BOUNDED_DONOR_PATHS,
     P334_BREATHING_COMP_BKID,
@@ -2838,8 +2868,8 @@ from .realhw_breathing_camid_copyright_powersave_zoom_ciz_rawcomp_and_usblun_ver
     resolve_phase334_donor_file_or_none,
     run_breathing_camid_copyright_powersave_zoom_ciz_rawcomp_and_usblun_preflight,
     verify_phase334_report,
-)
-from .realhw_milestone324_master_gate import (
+""")
+_defer_exports("realhw_milestone324_master_gate", """
     CROSS_MODEL_FLASH_AUTHORIZED as P324_CROSS_MODEL_FLASH_AUTHORIZED,
     MILESTONE324_SCHEMA_VERSION,
     P324_BASELINE_PNG_MAX_OBSERVED_BYTES,
@@ -2884,8 +2914,8 @@ from .realhw_milestone324_master_gate import (
     verify_milestone_324_cli,
     verify_milestone_324_master_gate,
     verify_realhw_milestone324_master_gate,
-)
-from .realhw_drive_focusbracket_efcs_creativelook_pixelmap_monitor_recallhold_and_hdmi_tc_verifier import (
+""")
+_defer_exports("realhw_drive_focusbracket_efcs_creativelook_pixelmap_monitor_recallhold_and_hdmi_tc_verifier", """
     P338_ABSENT_XSYNC_1_320_HITS,
     P338_AUTO_PIXEL_MAPPING_RESID16_HEX,
     P338_BOUNDED_DONOR_PATHS,
@@ -3029,8 +3059,8 @@ from .realhw_drive_focusbracket_efcs_creativelook_pixelmap_monitor_recallhold_an
     resolve_phase338_donor_file_or_none,
     run_drive_focusbracket_efcs_creativelook_pixelmap_monitor_recallhold_and_hdmi_tc_preflight,
     verify_phase338_report,
-)
-from .realhw_area_date_dst_grid_cleanhdmi_camset_mishoe_pb_magnify_wifi_5ghz_and_cec_verifier import (
+""")
+_defer_exports("realhw_area_date_dst_grid_cleanhdmi_camset_mishoe_pb_magnify_wifi_5ghz_and_cec_verifier", """
     P341_ANTI_FLICKER_FREQUENCIES_HZ,
     P341_ANTI_FLICKER_SHOOT_RESID16_HEX,
     P341_AREA_DATE_EXACT_FOUR_ITEMS,
@@ -3187,8 +3217,8 @@ from .realhw_area_date_dst_grid_cleanhdmi_camset_mishoe_pb_magnify_wifi_5ghz_and
     resolve_phase341_donor_file_or_none,
     run_area_date_dst_grid_cleanhdmi_camset_mishoe_pb_magnify_wifi_5ghz_and_cec_preflight,
     verify_phase341_report,
-)
-from .realhw_peaking_audio_wind_usb_pd_ntsc_pal_antidust_focus_mag_expstd_and_usbtether_verifier import (
+""")
+_defer_exports("realhw_peaking_audio_wind_usb_pd_ntsc_pal_antidust_focus_mag_expstd_and_usbtether_verifier", """
     P342_ALCIN_UUD_MASK_ENUM,
     P342_AUDIO_REC_LEVEL_DEFAULT,
     P342_AUDIO_REC_LEVEL_ELF_TYPO_SYMBOL,
@@ -3380,8 +3410,8 @@ from .realhw_peaking_audio_wind_usb_pd_ntsc_pal_antidust_focus_mag_expstd_and_us
     resolve_phase342_donor_file_or_none,
     run_peaking_audio_wind_usb_pd_ntsc_pal_antidust_focus_mag_expstd_and_usbtether_preflight,
     verify_phase342_report,
-)
-from .realhw_audio_reclevel_outtiming_4ch_mon_touch_dormant_and_remote_shoot_verifier import (
+""")
+_defer_exports("realhw_audio_reclevel_outtiming_4ch_mon_touch_dormant_and_remote_shoot_verifier", """
     P345_4CH_MON_BKID,
     P345_4CH_MON_UXC_RESID16,
     P345_AUDIO_OUT_TIMING_BKID,
@@ -3536,8 +3566,8 @@ from .realhw_audio_reclevel_outtiming_4ch_mon_touch_dormant_and_remote_shoot_ver
     resolve_phase345_donor_file_or_none,
     run_audio_reclevel_outtiming_4ch_mon_touch_dormant_and_remote_shoot_preflight,
     verify_phase345_report,
-)
-from .realhw_milestone349_master_gate import (
+""")
+_defer_exports("realhw_milestone349_master_gate", """
     CROSS_MODEL_FLASH_AUTHORIZED as P349_CROSS_MODEL_FLASH_AUTHORIZED,
     MILESTONE349_SCHEMA_VERSION,
     P349_BASELINE_PNG_MAX_OBSERVED_BYTES,
@@ -3590,8 +3620,8 @@ from .realhw_milestone349_master_gate import (
     verify_milestone_349_cli,
     verify_milestone_349_master_gate,
     verify_realhw_milestone349_master_gate,
-)
-from .realhw_lockop_shocklesswb_focusmag_afspeed_zebra_custom_and_saveload_camset_verifier import (
+""")
+_defer_exports("realhw_lockop_shocklesswb_focusmag_afspeed_zebra_custom_and_saveload_camset_verifier", """
     P354_AF_ASSIST_INCOMPATIBLE_LENSES,
     P354_AF_SUBJ_SHIFT_SENS_DEFAULT,
     P354_AF_SUBJ_SHIFT_SENS_MAX,
@@ -3756,8 +3786,8 @@ from .realhw_lockop_shocklesswb_focusmag_afspeed_zebra_custom_and_saveload_camse
     resolve_phase354_donor_file_or_none,
     run_lockop_shocklesswb_focusmag_afspeed_zebra_custom_and_saveload_camset_preflight,
     verify_phase354_report,
-)
-from .realhw_metering_pplut_ibis_customkey_diffset8_gammadisp_and_usblan_cleaning_verifier import (
+""")
+_defer_exports("realhw_metering_pplut_ibis_customkey_diffset8_gammadisp_and_usblan_cleaning_verifier", """
     P358_ACCESS_AUTHEN_DEFAULT,
     P358_ACCESS_AUTHEN_PASS_MAX_CHARS,
     P358_ACCESS_AUTHEN_PASS_MIN_CHARS,
@@ -3946,8 +3976,8 @@ from .realhw_metering_pplut_ibis_customkey_diffset8_gammadisp_and_usblan_cleanin
     resolve_phase358_donor_file_or_none,
     run_metering_pplut_ibis_customkey_diffset8_gammadisp_and_usblan_cleaning_preflight,
     verify_phase358_report,
-)
-from .realhw_milestone364_master_gate import (
+""")
+_defer_exports("realhw_milestone364_master_gate", """
     CROSS_MODEL_FLASH_AUTHORIZED as P364_CROSS_MODEL_FLASH_AUTHORIZED,
     MILESTONE364_SCHEMA_VERSION,
     P364_BASELINE_PNG_MAX_OBSERVED_BYTES,
@@ -3992,8 +4022,8 @@ from .realhw_milestone364_master_gate import (
     verify_milestone_364_cli,
     verify_milestone_364_master_gate,
     verify_realhw_milestone364_master_gate,
-)
-from .realhw_movieset_vpg_awbprio_screenreader_flexexp_shutterangle_photocap_and_srt_verifier import (
+""")
+_defer_exports("realhw_movieset_vpg_awbprio_screenreader_flexexp_shutterangle_photocap_and_srt_verifier", """
     P368_AB_TINT_STEP_COUNT,
     P368_AUTO_MANUAL_MODES,
     P368_AWB_PRIORITY_DEFAULT,
@@ -4176,8 +4206,8 @@ from .realhw_movieset_vpg_awbprio_screenreader_flexexp_shutterangle_photocap_and
     resolve_phase368_donor_file_or_none,
     run_movieset_vpg_awbprio_screenreader_flexexp_shutterangle_photocap_and_srt_preflight,
     verify_phase368_report,
-)
-from .realhw_zoomspeed_mydial3_hdmi4k_sdi12g_tcub_ftps_creatorsapp_ble_and_shotmark_verifier import (
+""")
+_defer_exports("realhw_zoomspeed_mydial3_hdmi4k_sdi12g_tcub_ftps_creatorsapp_ble_and_shotmark_verifier", """
     P371_4CH_AUDIO_OUTPUT_MODES,
     P371_BLE_EXACT_5_GATT_TABLES,
     P371_BLE_MAX_CONCURRENT_LINKS,
@@ -4337,8 +4367,8 @@ from .realhw_zoomspeed_mydial3_hdmi4k_sdi12g_tcub_ftps_creatorsapp_ble_and_shotm
     resolve_phase371_donor_file_or_none,
     run_zoomspeed_mydial3_hdmi4k_sdi12g_tcub_ftps_creatorsapp_ble_and_shotmark_preflight,
     verify_phase371_report,
-)
-from .realhw_silentmode_dro_fanctrl_hoursmeter_afillum_shutter_flash_and_format_verifier import (
+""")
+_defer_exports("realhw_silentmode_dro_fanctrl_hoursmeter_afillum_shutter_flash_and_format_verifier", """
     P374_AF_FOCUS_TRIAD_ANTIRESET_ITEMS,
     P374_AF_ILLUMINATOR_DEFAULT,
     P374_AF_ILLUMINATOR_MODES,
@@ -4488,8 +4518,8 @@ from .realhw_silentmode_dro_fanctrl_hoursmeter_afillum_shutter_flash_and_format_
     resolve_phase374_donor_file_or_none,
     run_silentmode_dro_fanctrl_hoursmeter_afillum_shutter_flash_and_format_preflight,
     verify_phase374_report,
-)
-from .realhw_milestone375_master_gate import (
+""")
+_defer_exports("realhw_milestone375_master_gate", """
     CROSS_MODEL_FLASH_AUTHORIZED as P375_CROSS_MODEL_FLASH_AUTHORIZED,
     MILESTONE375_SCHEMA_VERSION,
     P375_BASELINE_PNG_MAX_OBSERVED_BYTES,
@@ -4534,8 +4564,8 @@ from .realhw_milestone375_master_gate import (
     verify_milestone_375_cli,
     verify_milestone_375_master_gate,
     verify_realhw_milestone375_master_gate,
-)
-from .realhw_creativelook_drive_usbpd_powersave_mymenu42_fn12_focus_expstd_and_playback_verifier import (
+""")
+_defer_exports("realhw_creativelook_drive_usbpd_powersave_mymenu42_fn12_focus_expstd_and_playback_verifier", """
     P381_AEL_W_SHUTTER_DEFAULT,
     P381_AEL_W_SHUTTER_OPTIONS,
     P381_AUTO_POWER_OFF_TEMP_DEFAULT,
@@ -4752,7 +4782,7 @@ from .realhw_creativelook_drive_usbpd_powersave_mymenu42_fn12_focus_expstd_and_p
     resolve_phase381_donor_file_or_none,
     run_creativelook_drive_usbpd_powersave_mymenu42_fn12_focus_expstd_and_playback_preflight,
     verify_phase381_report,
-)
+""")
 
 __all__ = [
     "__version__",

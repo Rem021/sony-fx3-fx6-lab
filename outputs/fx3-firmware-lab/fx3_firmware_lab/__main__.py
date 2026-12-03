@@ -8,6 +8,9 @@ sys.dont_write_bytecode = True
 
 import argparse
 import json
+import math
+from pathlib import Path
+import subprocess
 from typing import Dict, Optional, Sequence
 
 from .assignable_zoom_ciz_and_fn_auditor import (
@@ -154,6 +157,7 @@ from .sensor_codec_compatibility_analyzer import (
     analyze_sensor_and_codec_compatibility,
     sensor_codec_report_to_dict,
 )
+from .recording_media_auditor import audit_recording_media
 from .shutter_ecs_sq_and_tally_auditor import (
     analyze_shutter_ecs_sq_and_tally,
     shutter_ecs_sq_and_tally_report_to_dict,
@@ -514,6 +518,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_pc.add_argument("--clean-room", action="store_true", help="Force synthetic clean-room mode")
     p_pc.add_argument("--json", action="store_true", help="Emit deterministic JSON (default behavior)")
 
+    p_media = sub.add_parser("audit-recording-media", help="Decode a local video and compare its container and Sony XML dimensions")
+    p_media.add_argument("media", type=Path, help="Path to a local video file or elementary stream")
+    p_media.add_argument("--sidecar", type=Path, help="Sony XML path (defaults to adjacent <clip stem>M01.XML)")
+    p_media.add_argument("--role", choices=("unknown", "main", "monitor", "proxy"), default="unknown",
+                         help="Source role established by the caller")
+    p_media.add_argument("--stream", type=int, help="ffprobe stream index, required for multiple video streams")
+    p_media.add_argument("--full-scan", action="store_true", help="Decode the selected video stream through EOF")
+    p_media.add_argument("--timeout", type=float, default=180, help="Seconds per ffprobe invocation (default: 180)")
+
     p_ac = sub.add_parser(
         "audit-assignable-ciz",
         help="Run Phase 75 Assignable Buttons (FX6 1..11 -> FX3), T/W 8-Step & Clear Image Zoom (CIZ), Touch AF + Anamorphic Desqueeze, and Big6/Fn Volatile BK4 Shadow audit",
@@ -739,6 +752,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_rh218.add_argument("--json", action="store_true", help="Emit deterministic JSON (default behavior)")
 
     args = parser.parse_args(argv)
+
+    if args.command == "audit-recording-media":
+        if not math.isfinite(args.timeout) or args.timeout <= 0:
+            p_media.error("--timeout must be a positive finite number")
+        try:
+            payload = audit_recording_media(
+                args.media, sidecar=args.sidecar, role=args.role, stream_index=args.stream,
+                full_scan=args.full_scan, timeout=args.timeout,
+            )
+        except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+            p_media.exit(1, f"audit-recording-media: {exc}\n")
+        sys.stdout.write(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+        return int(payload["video_stream"]["decode"]["error"] is not None)
 
     if args.command == "audit-all":
         payload = run_audit_all(clean_room=bool(args.clean_room))

@@ -1,0 +1,516 @@
+{
+  "cases": [
+    {
+      "container": {
+        "bmff_video_headers": {
+          "status": "read",
+          "stsd_sample_entries": [
+            {
+              "codec_tag": "avc1",
+              "raster": [
+                3840,
+                2160
+              ]
+            }
+          ],
+          "tkhd_display_raster": [
+            3840.0,
+            2160.0
+          ],
+          "track_id": 1
+        },
+        "ffprobe": {
+          "duration": "0.160000",
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "tags": {
+            "compatible_brands": "isomiso2avc1mp41",
+            "major_brand": "isom"
+          }
+        }
+      },
+      "file": "synthetic-uhd.mp4",
+      "input_sha256": "341658ced9e727dbcc842bced1e9b1b8b9f160eb420fe854e746b78d2a5c59a2",
+      "probe_diagnostics": null,
+      "provenance": {
+        "camera_origin_verified": false,
+        "declared_role": "main",
+        "live_monitor_verified": false,
+        "sensor_coverage_verified": false,
+        "supports_main_recording_raster": true
+      },
+      "raster_comparison": {
+        "stsd_matches_decoded": [
+          true
+        ],
+        "tkhd_matches_decoded": true,
+        "xml_matches_decoded": false
+      },
+      "schema": "fx3_recording_media_audit_v1",
+      "sony_xml": {
+        "declared_aspect_ratio": "3:2",
+        "declared_device": null,
+        "declared_raster": [
+          3840,
+          2560
+        ],
+        "declared_video_frame": {
+          "formatFps": "25p",
+          "videoCodec": "AVC"
+        },
+        "file": "synthetic-uhdM01.XML",
+        "monitoring_metadata": [
+          {
+            "name": "MonitoringDescription",
+            "value": "synthetic.cube"
+          }
+        ],
+        "pairing": "filename_only",
+        "status": "read"
+      },
+      "video_stream": {
+        "decode": {
+          "decoded_frames": 4,
+          "error": null,
+          "frame_count_matches_stream_declaration": true,
+          "frame_rasters": [
+            {
+              "frames": 4,
+              "raster": [
+                3840,
+                2160
+              ]
+            }
+          ],
+          "raster_classification": "other_raster",
+          "scope": "full_video_stream"
+        },
+        "ffprobe": {
+          "avg_frame_rate": "25/1",
+          "codec_name": "h264",
+          "codec_tag_string": "avc1",
+          "codec_type": "video",
+          "coded_height": 2160,
+          "coded_width": 3840,
+          "display_aspect_ratio": "16:9",
+          "disposition": {
+            "attached_pic": 0
+          },
+          "height": 2160,
+          "id": "0x1",
+          "index": 0,
+          "nb_frames": "4",
+          "pix_fmt": "yuv420p",
+          "profile": "Constrained Baseline",
+          "r_frame_rate": "25/1",
+          "sample_aspect_ratio": "1:1",
+          "width": 3840
+        }
+      }
+    },
+    {
+      "container": {
+        "bmff_video_headers": {
+          "status": "read",
+          "stsd_sample_entries": [
+            {
+              "codec_tag": "avc1",
+              "raster": [
+                3840,
+                2160
+              ]
+            }
+          ],
+          "tkhd_display_raster": [
+            3840.0,
+            2160.0
+          ],
+          "track_id": 1
+        },
+        "ffprobe": {
+          "duration": "0.160000",
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "tags": {
+            "compatible_brands": "isomiso2avc1mp41",
+            "major_brand": "isom"
+          }
+        }
+      },
+      "file": "synthetic-stale.mp4",
+      "input_sha256": "d1838a2d0bdb2613c98f60f23e0213a0d89addce7b25dc884159db6c973b2717",
+      "probe_diagnostics": null,
+      "provenance": {
+        "camera_origin_verified": false,
+        "declared_role": "main",
+        "live_monitor_verified": false,
+        "sensor_coverage_verified": false,
+        "supports_main_recording_raster": true
+      },
+      "raster_comparison": {
+        "stsd_matches_decoded": [
+          false
+        ],
+        "tkhd_matches_decoded": false,
+        "xml_matches_decoded": false
+      },
+      "schema": "fx3_recording_media_audit_v1",
+      "sony_xml": {
+        "declared_aspect_ratio": "16:9",
+        "declared_device": null,
+        "declared_raster": [
+          3840,
+          2160
+        ],
+        "declared_video_frame": {
+          "formatFps": "25p",
+          "videoCodec": "AVC"
+        },
+        "file": "synthetic-staleM01.xml",
+        "monitoring_metadata": [
+          {
+            "name": "MonitoringDescription",
+            "value": "synthetic.cube"
+          }
+        ],
+        "pairing": "filename_only",
+        "status": "read"
+      },
+      "video_stream": {
+        "decode": {
+          "decoded_frames": 4,
+          "error": null,
+          "frame_count_matches_stream_declaration": true,
+          "frame_rasters": [
+            {
+              "frames": 4,
+              "raster": [
+                3840,
+                2560
+              ]
+            }
+          ],
+          "raster_classification": "known_open_gate_raster",
+          "scope": "full_video_stream"
+        },
+        "ffprobe": {
+          "avg_frame_rate": "25/1",
+          "codec_name": "h264",
+          "codec_tag_string": "avc1",
+          "codec_type": "video",
+          "coded_height": 2560,
+          "coded_width": 3840,
+          "display_aspect_ratio": "3:2",
+          "disposition": {
+            "attached_pic": 0
+          },
+          "height": 2560,
+          "id": "0x1",
+          "index": 0,
+          "nb_frames": "4",
+          "pix_fmt": "yuv420p",
+          "profile": "Constrained Baseline",
+          "r_frame_rate": "25/1",
+          "sample_aspect_ratio": "1:1",
+          "width": 3840
+        }
+      }
+    },
+    {
+      "container": {
+        "bmff_video_headers": {
+          "status": "not_applicable"
+        },
+        "ffprobe": {
+          "duration": "0.160000",
+          "format_name": "matroska,webm",
+          "tags": {}
+        }
+      },
+      "file": "synthetic-matroska.MP4",
+      "input_sha256": "5e6598bd24bbc6c97d0961f7aa9ad9cbb695b18961c5e6c3f03ce472a7907370",
+      "probe_diagnostics": null,
+      "provenance": {
+        "camera_origin_verified": false,
+        "declared_role": "monitor",
+        "live_monitor_verified": false,
+        "sensor_coverage_verified": false,
+        "supports_main_recording_raster": false
+      },
+      "raster_comparison": {
+        "stsd_matches_decoded": null,
+        "tkhd_matches_decoded": null,
+        "xml_matches_decoded": null
+      },
+      "schema": "fx3_recording_media_audit_v1",
+      "sony_xml": {
+        "status": "missing"
+      },
+      "video_stream": {
+        "decode": {
+          "decoded_frames": 4,
+          "error": null,
+          "frame_count_matches_stream_declaration": null,
+          "frame_rasters": [
+            {
+              "frames": 4,
+              "raster": [
+                3840,
+                2560
+              ]
+            }
+          ],
+          "raster_classification": "known_open_gate_raster",
+          "scope": "first_64_packets"
+        },
+        "ffprobe": {
+          "avg_frame_rate": "25/1",
+          "codec_name": "h264",
+          "codec_tag_string": "[0][0][0][0]",
+          "codec_type": "video",
+          "coded_height": 2560,
+          "coded_width": 3840,
+          "display_aspect_ratio": "3:2",
+          "disposition": {
+            "attached_pic": 0
+          },
+          "height": 2560,
+          "index": 0,
+          "pix_fmt": "yuv420p",
+          "profile": "Constrained Baseline",
+          "r_frame_rate": "25/1",
+          "sample_aspect_ratio": "1:1",
+          "width": 3840
+        }
+      }
+    },
+    {
+      "container": {
+        "bmff_video_headers": {
+          "status": "not_applicable"
+        },
+        "ffprobe": {
+          "format_name": "hevc"
+        }
+      },
+      "file": "synthetic-4224.hevc",
+      "input_sha256": "52170f571ac6ab978c3c5f0ab84349d94032abba28cffc8950209f88d6fc3d30",
+      "probe_diagnostics": null,
+      "provenance": {
+        "camera_origin_verified": false,
+        "declared_role": "unknown",
+        "live_monitor_verified": false,
+        "sensor_coverage_verified": false,
+        "supports_main_recording_raster": false
+      },
+      "raster_comparison": {
+        "stsd_matches_decoded": null,
+        "tkhd_matches_decoded": null,
+        "xml_matches_decoded": null
+      },
+      "schema": "fx3_recording_media_audit_v1",
+      "sony_xml": {
+        "status": "missing"
+      },
+      "video_stream": {
+        "decode": {
+          "decoded_frames": 4,
+          "error": null,
+          "frame_count_matches_stream_declaration": null,
+          "frame_rasters": [
+            {
+              "frames": 4,
+              "raster": [
+                4224,
+                2816
+              ]
+            }
+          ],
+          "raster_classification": "known_open_gate_raster",
+          "scope": "full_video_stream"
+        },
+        "ffprobe": {
+          "avg_frame_rate": "25/1",
+          "codec_name": "hevc",
+          "codec_tag_string": "[0][0][0][0]",
+          "codec_type": "video",
+          "coded_height": 2816,
+          "coded_width": 4224,
+          "display_aspect_ratio": "3:2",
+          "disposition": {
+            "attached_pic": 0
+          },
+          "height": 2816,
+          "index": 0,
+          "pix_fmt": "yuv420p",
+          "profile": "Main",
+          "r_frame_rate": "24000/1001",
+          "sample_aspect_ratio": "1:1",
+          "width": 4224
+        }
+      }
+    },
+    {
+      "container": {
+        "bmff_video_headers": {
+          "status": "not_applicable"
+        },
+        "ffprobe": {
+          "format_name": "h264"
+        }
+      },
+      "file": "synthetic-mixed.h264",
+      "input_sha256": "7d75d624b453e0a074b24766eabdb3277b8033f3146963597e14c4989396c2a5",
+      "probe_diagnostics": null,
+      "provenance": {
+        "camera_origin_verified": false,
+        "declared_role": "main",
+        "live_monitor_verified": false,
+        "sensor_coverage_verified": false,
+        "supports_main_recording_raster": false
+      },
+      "raster_comparison": {},
+      "schema": "fx3_recording_media_audit_v1",
+      "sony_xml": {
+        "status": "missing"
+      },
+      "video_stream": {
+        "decode": {
+          "decoded_frames": 8,
+          "error": null,
+          "frame_count_matches_stream_declaration": null,
+          "frame_rasters": [
+            {
+              "frames": 4,
+              "raster": [
+                3840,
+                2160
+              ]
+            },
+            {
+              "frames": 4,
+              "raster": [
+                3840,
+                2560
+              ]
+            }
+          ],
+          "raster_classification": "mixed_rasters",
+          "scope": "full_video_stream"
+        },
+        "ffprobe": {
+          "avg_frame_rate": "25/1",
+          "codec_name": "h264",
+          "codec_tag_string": "[0][0][0][0]",
+          "codec_type": "video",
+          "coded_height": 2560,
+          "coded_width": 3840,
+          "display_aspect_ratio": "3:2",
+          "disposition": {
+            "attached_pic": 0
+          },
+          "height": 2560,
+          "index": 0,
+          "pix_fmt": "yuv420p",
+          "profile": "Constrained Baseline",
+          "r_frame_rate": "50/1",
+          "sample_aspect_ratio": "1:1",
+          "width": 3840
+        }
+      }
+    },
+    {
+      "container": {
+        "bmff_video_headers": {
+          "status": "read",
+          "stsd_sample_entries": [
+            {
+              "codec_tag": "avc1",
+              "raster": [
+                3840,
+                2560
+              ]
+            }
+          ],
+          "tkhd_display_raster": [
+            3840.0,
+            2560.0
+          ],
+          "track_id": 2
+        },
+        "ffprobe": {
+          "duration": "0.160000",
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "tags": {
+            "compatible_brands": "isomiso2avc1mp41",
+            "major_brand": "isom"
+          }
+        }
+      },
+      "file": "synthetic-two-tracks.mp4",
+      "input_sha256": "b2ddff2b41bae521ec4aca082422e951a3e66a9a76d6f4de82bc76e1f90424e4",
+      "probe_diagnostics": null,
+      "provenance": {
+        "camera_origin_verified": false,
+        "declared_role": "proxy",
+        "live_monitor_verified": false,
+        "sensor_coverage_verified": false,
+        "supports_main_recording_raster": false
+      },
+      "raster_comparison": {
+        "stsd_matches_decoded": [
+          true
+        ],
+        "tkhd_matches_decoded": true,
+        "xml_matches_decoded": null
+      },
+      "schema": "fx3_recording_media_audit_v1",
+      "sony_xml": {
+        "status": "missing"
+      },
+      "video_stream": {
+        "decode": {
+          "decoded_frames": 4,
+          "error": null,
+          "frame_count_matches_stream_declaration": null,
+          "frame_rasters": [
+            {
+              "frames": 4,
+              "raster": [
+                3840,
+                2560
+              ]
+            }
+          ],
+          "raster_classification": "known_open_gate_raster",
+          "scope": "first_64_packets"
+        },
+        "ffprobe": {
+          "avg_frame_rate": "25/1",
+          "codec_name": "h264",
+          "codec_tag_string": "avc1",
+          "codec_type": "video",
+          "coded_height": 2560,
+          "coded_width": 3840,
+          "display_aspect_ratio": "3:2",
+          "disposition": {
+            "attached_pic": 0
+          },
+          "height": 2560,
+          "id": "0x2",
+          "index": 1,
+          "nb_frames": "4",
+          "pix_fmt": "yuv420p",
+          "profile": "Constrained Baseline",
+          "r_frame_rate": "25/1",
+          "sample_aspect_ratio": "1:1",
+          "width": 3840
+        }
+      }
+    }
+  ],
+  "ffprobe": "ffprobe version 9.1-https://www.martin-riedl.de Copyright (c) 2007-2026 the FFmpeg developers",
+  "rejected_inputs": {
+    "ambiguous_video_tracks": "explicit stream selection required",
+    "non_video_mp4_name": "ffprobe rejected invalid video input"
+  },
+  "source": "locally generated synthetic video controls"
+}

@@ -17,6 +17,8 @@
 
 **Arcane Lantern 沿用 FX3 自身的拍摄程序和 XAVC 编码器，在运行时调整电影模式的传感器读出窗口、图像处理和缩放尺寸，使编码器收到更高的画面，再让 MP4 封装记录相应尺寸。** 后屏取景、机内回放与 XML 各有自己的尺寸解释。11 月 24 日的公开报告记录，测试者将一台经典 FX3 7.02 的 3840×2560 原片与同机位全幅照片配准，得到约 99.7% 以上的垂直视野覆盖。人为裁切拉伸的对照约为 84.3%。测试者据此确认额外的上下视野。逐个感光点如何读出、完整 RAW 成像算法和长录稳定性仍未由该实验证实。[原始视野与解码记录](https://github.com/ArcaneLantern/fx3-open-gate-test/blob/924b16ecc5bf6087f668023252ff0266d546ea23/FX3-UPSTREAM-TEST-REPORT-2026-11-24.md#field-of-view-not-just-pixel-count)
 
+**12 月 3 日补记 · 视野测量。** 离线工具把同为 960×640 的合成 H.264 帧与参考照片配准，测得全高和 16∶9 裁切后拉回 3∶2 的垂直覆盖分别为 99.9833% 和 84.3757%。8 个正对照通过，9 个负对照拒测，结果仅覆盖合成样本。11 月 24 日上游报告把 `DSC04630.JPG` 标为 S 模式参考照，其对应的 XAVC S 4K 录像是 `YM_1702.MP4`。发布者给出的 SHA-256 分别为 `5d35222c8903ddb17bd5a2edeccfef7b2e7fa859910460747fbb638c8539dae9` 和 `7bc4d55d4d8d9db13333479cfd949468613342405294d69a4a16ac5933cab63e`。该文档贡献未附录像或照片，取得原件后可先核对指纹，再做配准复测。[PR #23 合成回执](https://github.com/Rem021/sony-fx3-fx6-lab/blob/4947432b17417edee7844969963d2af2a6b07332/reports/2026-12-03-fx3-frame-coverage/control_results.json) · [上游文件配对与指纹](https://github.com/ArcaneLantern/fx3-open-gate-test/blob/924b16ecc5bf6087f668023252ff0266d546ea23/FX3-UPSTREAM-TEST-REPORT-2026-11-24.md#recorded-files) · [原件提供范围](https://github.com/ArcaneLantern/fx3-open-gate-test/blob/924b16ecc5bf6087f668023252ff0266d546ea23/FX3-UPSTREAM-TEST-REPORT-2026-11-24.md#suggested-maintainer-follow-up)
+
 | 实机记录 | 观察 | 工程含义 |
 |---|---|---|
 | FX3 7.02，11 月 24 日 | 回放早期样片时死机。拔电池冷启后，测试者确认启动标识变化、189 个原值及 38 个保护字段通过核对、普通远控恢复。 | 在该次试验中，运行时改动可退出。被核对字段以外的存储状态、单拨电源开关的效果及启动系统损坏后的恢复需要各自取证。[测试者的恢复记录](https://github.com/ArcaneLantern/fx3-open-gate-test/blob/924b16ecc5bf6087f668023252ff0266d546ea23/FX3-UPSTREAM-TEST-REPORT-2026-11-24.md#observed-problems-and-recovery) |

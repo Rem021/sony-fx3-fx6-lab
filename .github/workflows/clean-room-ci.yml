@@ -16,6 +16,7 @@ env:
 
 jobs:
   clean-room-verify:
+    if: ${{ github.event_name != 'workflow_dispatch' || github.ref != 'refs/heads/codex/fx3-sol-ci-timing' }}
     name: Clean-Room Suite (${{ matrix.os }} / ${{ matrix.shard_name }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
@@ -137,3 +138,48 @@ jobs:
       - name: Audit zero .pyc / __pycache__ / clean-room hygiene
         run: |
           PYTHON="$(command -v python3)" make clean-audit
+
+  pr21-timing-diagnostics:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/codex/fx3-sol-ci-timing' }}
+    name: PR21 timing diagnostics (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: "0.13.0"
+      - name: Install host C compiler & zsh on Ubuntu
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang zsh
+      - name: Install Unicorn & Capstone
+        run: python3 -B -m pip install unicorn capstone
+      - name: Run two original timing assertions and collect separate diagnostics
+        env:
+          FX3_LAB_TEST_JOBS: "1"
+          PYTHONPATH: outputs/fx3-safety:outputs/fx3-recovery-adapter:outputs/fx6-on-fx3-closure:outputs/fx6-on-fx3-closure/tests
+        run: |
+          status=0
+          run_check() {
+            "$@" || status=1
+          }
+          echo 'Acceptance runs with the original assertions'
+          run_check python3 -B -m unittest -v test_phase52_stage_b_candidate_integrator.TestPhase52StageBCandidateIntegrator.test_02_fast_execution_and_candidate_ready
+          run_check python3 -B -m unittest -v test_realhw_milestone295_master_gate.TestRealHwMilestone295MasterGate.test_75_subprocess_cli_clean_room_via_sys_executable
+          for target in phase52 milestone295; do
+            echo "Diagnostic resource traversal for $target"
+            run_check python3 -B scripts/measure_clean_room_ci.py "$target"
+            echo "Diagnostic profiled traversal for $target"
+            run_check python3 -B scripts/measure_clean_room_ci.py "$target" --details
+          done
+          exit "$status"

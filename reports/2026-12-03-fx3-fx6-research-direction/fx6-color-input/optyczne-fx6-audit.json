@@ -1,0 +1,77 @@
+{
+  "container": {
+    "bmff_video_headers": {
+      "status": "not_applicable"
+    },
+    "ffprobe": {
+      "duration": "4.160000",
+      "format_name": "mxf",
+      "tags": {}
+    }
+  },
+  "file": "SFX6_-_film1.MXF",
+  "input_scope": "file",
+  "input_sha256": "8690290df21190652977f2f16eac86fb8a39b9df8b1214de29a62bbd62583102",
+  "input_size_bytes": 270590512,
+  "probe_diagnostics": null,
+  "provenance": {
+    "camera_origin_verified": false,
+    "declared_role": "main",
+    "live_monitor_verified": false,
+    "sensor_coverage_verified": false,
+    "supports_main_recording_raster": true
+  },
+  "raster_comparison": {
+    "stsd_matches_decoded": null,
+    "tkhd_matches_decoded": null,
+    "xml_matches_decoded": null
+  },
+  "schema": "fx3_recording_media_audit_v1",
+  "sony_xml": {
+    "status": "missing"
+  },
+  "video_stream": {
+    "decode": {
+      "decoded_frames": 208,
+      "error": null,
+      "expected_frames": 208,
+      "expected_frames_source": "ffprobe_mxf_avc_edit_units",
+      "frame_count_matches_stream_declaration": true,
+      "frame_rasters": [
+        {
+          "frames": 208,
+          "raster": [
+            4096,
+            2160
+          ]
+        }
+      ],
+      "full_scan_status": "passed",
+      "raster_classification": "other_raster",
+      "scope": "full_video_stream"
+    },
+    "ffprobe": {
+      "avg_frame_rate": "50/1",
+      "codec_name": "h264",
+      "codec_tag_string": "[0][0][0][0]",
+      "codec_type": "video",
+      "coded_height": 2160,
+      "coded_width": 4096,
+      "color_space": "bt709",
+      "display_aspect_ratio": "256:135",
+      "disposition": {
+        "attached_pic": 0
+      },
+      "duration_ts": 208,
+      "field_order": "progressive",
+      "height": 2160,
+      "index": 0,
+      "pix_fmt": "yuv422p10le",
+      "profile": "High 4:2:2 Intra",
+      "r_frame_rate": "50/1",
+      "sample_aspect_ratio": "1:1",
+      "time_base": "1/50",
+      "width": 4096
+    }
+  }
+}
